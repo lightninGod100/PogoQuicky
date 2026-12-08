@@ -1,4 +1,4 @@
-package com.pogoquicky.app.overlay
+package com.kakshulabs.pogoquicky.overlay
 
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
@@ -21,11 +21,11 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import com.pogoquicky.app.R
-import com.pogoquicky.app.data.QuickyPrefs
-import com.pogoquicky.app.gesture.QuickCatchEngine
-import com.pogoquicky.app.gesture.ThrowPath
-import com.pogoquicky.app.gesture.ThrowPreset
+import com.kakshulabs.pogoquicky.R
+import com.kakshulabs.pogoquicky.data.QuickyPrefs
+import com.kakshulabs.pogoquicky.gesture.QuickCatchEngine
+import com.kakshulabs.pogoquicky.gesture.ThrowPath
+import com.kakshulabs.pogoquicky.gesture.ThrowPreset
 import kotlin.math.abs
 
 class OverlayController(

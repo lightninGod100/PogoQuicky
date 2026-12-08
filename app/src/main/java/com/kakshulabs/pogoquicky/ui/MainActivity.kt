@@ -1,4 +1,4 @@
-package com.pogoquicky.app.ui
+package com.kakshulabs.pogoquicky.ui
 
 import android.content.Intent
 import android.net.Uri
@@ -11,9 +11,9 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.switchmaterial.SwitchMaterial
-import com.pogoquicky.app.R
-import com.pogoquicky.app.data.QuickyPrefs
-import com.pogoquicky.app.service.QuickCatchAccessibilityService
+import com.kakshulabs.pogoquicky.R
+import com.kakshulabs.pogoquicky.data.QuickyPrefs
+import com.kakshulabs.pogoquicky.service.QuickCatchAccessibilityService
 
 class MainActivity : AppCompatActivity() {
 
@@ -151,7 +151,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnPresetMinus.setOnClickListener {
-            if (prefs.presetCount > com.pogoquicky.app.gesture.ThrowPreset.MIN_SLOTS) {
+            if (prefs.presetCount > com.kakshulabs.pogoquicky.gesture.ThrowPreset.MIN_SLOTS) {
                 prefs.presetCount = prefs.presetCount - 1
                 tvPresetCount.text = prefs.presetCount.toString()
                 QuickCatchAccessibilityService.instance?.refreshDockPresets()
@@ -159,7 +159,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnPresetPlus.setOnClickListener {
-            if (prefs.presetCount < com.pogoquicky.app.gesture.ThrowPreset.MAX_SLOTS) {
+            if (prefs.presetCount < com.kakshulabs.pogoquicky.gesture.ThrowPreset.MAX_SLOTS) {
                 prefs.presetCount = prefs.presetCount + 1
                 tvPresetCount.text = prefs.presetCount.toString()
                 QuickCatchAccessibilityService.instance?.refreshDockPresets()

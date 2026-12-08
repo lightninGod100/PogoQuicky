@@ -7,7 +7,8 @@
 [![Platform](https://img.shields.io/badge/Android-8.0%2B%20(API%2026--35)-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
 [![Language](https://img.shields.io/badge/Kotlin-2.0-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Root](https://img.shields.io/badge/Root-Not%20Required-22D3EE?style=for-the-badge)](#how-it-works)
-[![Version](https://img.shields.io/badge/Version-1.2.0-06B6D4?style=for-the-badge)](#)
+[![Version](https://img.shields.io/badge/Version-1.3.0-06B6D4?style=for-the-badge)](#)
+[![Studio](https://img.shields.io/badge/Kakshu%20Labs-kakshulabs.com-0F172A?style=for-the-badge)](https://kakshulabs.com)
 
 *Execute two-finger Pokémon GO Quick Catches effortlessly with one thumb using a sleek floating glass dock, manual-aim gesture replay, configurable 1–7 distance presets, and visual calibration.*
 
@@ -80,7 +81,7 @@ flowchart LR
 
 ### Build Debug APK
 ```bash
-git clone https://github.com/lightninGod100/PogoQuicky.git
+git clone https://github.com/kakshulabs/PogoQuicky.git
 cd PogoQuicky
 gradle assembleDebug
 ```
@@ -96,7 +97,7 @@ app/build/outputs/apk/debug/app-debug.apk
 ```text
 app/src/main/
 ├── AndroidManifest.xml
-├── java/com/pogoquicky/app/
+├── java/com/kakshulabs/pogoquicky/
 │   ├── data/
 │   │   └── QuickyPrefs.kt                  # Normalized coordinates, settings & custom throw JSON storage
 │   ├── gesture/

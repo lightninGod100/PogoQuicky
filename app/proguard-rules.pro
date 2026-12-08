@@ -1,2 +1,2 @@
 # Keep classes referenced from AndroidManifest and XML
--keep class com.pogoquicky.app.service.QuickCatchAccessibilityService { *; }
+-keep class com.kakshulabs.pogoquicky.service.QuickCatchAccessibilityService { *; }

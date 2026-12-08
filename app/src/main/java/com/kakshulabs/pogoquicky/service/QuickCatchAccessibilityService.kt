@@ -1,4 +1,4 @@
-package com.pogoquicky.app.service
+package com.kakshulabs.pogoquicky.service
 
 import android.accessibilityservice.AccessibilityButtonController
 import android.accessibilityservice.AccessibilityService
@@ -8,9 +8,9 @@ import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.Toast
-import com.pogoquicky.app.data.QuickyPrefs
-import com.pogoquicky.app.gesture.QuickCatchEngine
-import com.pogoquicky.app.overlay.OverlayController
+import com.kakshulabs.pogoquicky.data.QuickyPrefs
+import com.kakshulabs.pogoquicky.gesture.QuickCatchEngine
+import com.kakshulabs.pogoquicky.overlay.OverlayController
 
 class QuickCatchAccessibilityService : AccessibilityService() {
 
