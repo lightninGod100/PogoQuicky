@@ -17,8 +17,7 @@ import kotlin.math.hypot
 
 /**
  * Transparent touch-capture pad for Manual-Aim Replay and Custom Preset Recording.
- * Always records display-absolute coordinates (event.rawX, event.rawY) so replay aligns
- * identically regardless of status bar / cutout / top offset.
+ * Styled with subtle viewfinder corner brackets, frosted pill status bar, and dual-layer neon trail.
  */
 class ThrowCaptureView(
     context: Context,
@@ -35,28 +34,43 @@ class ThrowCaptureView(
             invalidate()
         }
 
-    private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val bracketPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 6f
-        color = Color.parseColor("#8822D3EE")
+        strokeCap = Paint.Cap.ROUND
+        color = Color.parseColor("#AA22D3EE")
     }
 
-    private val trailPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val trailGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 12f
+        strokeWidth = 22f
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
-        color = Color.parseColor("#CC22D3EE")
+        color = Color.parseColor("#4422D3EE")
+    }
+
+    private val trailCorePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 8f
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+        color = Color.parseColor("#EEECFEFF")
     }
 
     private val bannerBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.parseColor("#CC0F141E")
+        color = Color.parseColor("#DD0B1120")
+    }
+
+    private val bannerStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 2.5f
+        color = Color.parseColor("#6622D3EE")
     }
 
     private val bannerTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#22D3EE")
-        textSize = 36f
+        textSize = 34f
         textAlign = Paint.Align.CENTER
         isFakeBoldText = true
     }
@@ -70,32 +84,50 @@ class ThrowCaptureView(
     private fun updateColors() {
         val isRec = recordingPreset != null
         val accent = if (isRec) Color.parseColor("#F59E0B") else Color.parseColor("#22D3EE")
-        borderPaint.color = (accent and 0x00FFFFFF) or 0x88000000.toInt()
-        trailPaint.color = (accent and 0x00FFFFFF) or 0xCC000000.toInt()
+        bracketPaint.color = (accent and 0x00FFFFFF) or 0xAA000000.toInt()
+        trailGlowPaint.color = (accent and 0x00FFFFFF) or 0x44000000
+        bannerStrokePaint.color = (accent and 0x00FFFFFF) or 0x66000000
         bannerTextPaint.color = accent
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
-        // Subtle border around capture area
-        canvas.drawRect(3f, 3f, width - 3f, height - 3f, borderPaint)
+        // Pro camera-viewfinder corner brackets instead of a harsh full box
+        val pad = 18f
+        val len = 54f
+        val w = width.toFloat()
+        val h = height.toFloat()
+        // Top-left
+        canvas.drawLine(pad, pad, pad + len, pad, bracketPaint)
+        canvas.drawLine(pad, pad, pad, pad + len, bracketPaint)
+        // Top-right
+        canvas.drawLine(w - pad, pad, w - pad - len, pad, bracketPaint)
+        canvas.drawLine(w - pad, pad, w - pad, pad + len, bracketPaint)
+        // Bottom-left
+        canvas.drawLine(pad, h - pad, pad + len, h - pad, bracketPaint)
+        canvas.drawLine(pad, h - pad, pad, h - pad - len, bracketPaint)
+        // Bottom-right
+        canvas.drawLine(w - pad, h - pad, w - pad - len, h - pad, bracketPaint)
+        canvas.drawLine(w - pad, h - pad, w - pad, h - pad - len, bracketPaint)
 
-        // Banner pill at top of capture area
+        // Frosted pill banner at top of capture area
         val label = recordingPreset?.let {
-            "REC [${it.displayName}] — Flick to save preset"
-        } ?: "AIM READY — Flick to Quick Catch"
+            "● REC ${it.displayName.uppercase()}  ·  Flick to save"
+        } ?: "● AIM READY  ·  Flick to Quick Catch"
 
         val textWidth = bannerTextPaint.measureText(label)
         val cx = width / 2f
         val pillTop = 18f
-        val pillRect = RectF(cx - textWidth / 2f - 28f, pillTop, cx + textWidth / 2f + 28f, pillTop + 62f)
+        val pillRect = RectF(cx - textWidth / 2f - 32f, pillTop, cx + textWidth / 2f + 32f, pillTop + 62f)
         canvas.drawRoundRect(pillRect, 31f, 31f, bannerBgPaint)
-        canvas.drawText(label, cx, pillTop + 43f, bannerTextPaint)
+        canvas.drawRoundRect(pillRect, 31f, 31f, bannerStrokePaint)
+        canvas.drawText(label, cx, pillTop + 42f, bannerTextPaint)
 
-        // Live finger trail
+        // Dual-layer glowing finger trail
         if (!drawPath.isEmpty) {
-            canvas.drawPath(drawPath, trailPaint)
+            canvas.drawPath(drawPath, trailGlowPaint)
+            canvas.drawPath(drawPath, trailCorePaint)
         }
     }
 
@@ -115,11 +147,9 @@ class ThrowCaptureView(
             }
 
             MotionEvent.ACTION_MOVE -> {
-                // Include batched historical events for smooth fast-flick capture
                 for (h in 0 until event.historySize) {
                     val hx = event.getHistoricalX(h)
                     val hy = event.getHistoricalY(h)
-                    // Offset local->raw using current delta
                     val dx = event.rawX - event.x
                     val dy = event.rawY - event.y
                     val hRawX = hx + dx

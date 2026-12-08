@@ -1,5 +1,6 @@
 package com.pogoquicky.app.overlay
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PixelFormat
@@ -9,10 +10,14 @@ import android.os.Looper
 import android.provider.Settings
 import android.util.DisplayMetrics
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import android.view.animation.DecelerateInterpolator
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -52,10 +57,10 @@ class OverlayController(
         val (screenW, screenH) = getScreenSize()
         val view = LayoutInflater.from(context).inflate(R.layout.overlay_dock, null)
 
-        val defaultX = screenW - dp(68)
-        val defaultY = (screenH * 0.42f).toInt()
-        val savedX = if (prefs.dockPosX >= 0) prefs.dockPosX.coerceIn(0, screenW - dp(62)) else defaultX
-        val savedY = if (prefs.dockPosY >= 0) prefs.dockPosY.coerceIn(dp(40), screenH - dp(240)) else defaultY
+        val defaultX = screenW - dp(64)
+        val defaultY = (screenH * 0.36f).toInt()
+        val savedX = if (prefs.dockPosX >= 0) prefs.dockPosX.coerceIn(dp(6), screenW - dp(62)) else defaultX
+        val savedY = if (prefs.dockPosY >= 0) prefs.dockPosY.coerceIn(dp(48), screenH - dp(260)) else defaultY
 
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -98,23 +103,25 @@ class OverlayController(
 
     @SuppressLint("ClickableViewAccessibility")
     private fun bindDockControls(view: View, params: WindowManager.LayoutParams) {
-        val handle = view.findViewById<TextView>(R.id.tvHandle)
+        val handle = view.findViewById<FrameLayout>(R.id.tvHandle)
+        val vDragPill = view.findViewById<View>(R.id.vDragPill)
+        val ivCollapsedIcon = view.findViewById<ImageView>(R.id.ivCollapsedIcon)
         val body = view.findViewById<LinearLayout>(R.id.dockBody)
-        val btnAim = view.findViewById<TextView>(R.id.btnAim)
+        val btnAim = view.findViewById<LinearLayout>(R.id.btnAim)
         val btnClose = view.findViewById<TextView>(R.id.btnClose)
         val btnMid = view.findViewById<TextView>(R.id.btnMid)
         val btnFar = view.findViewById<TextView>(R.id.btnFar)
-        val btnRun = view.findViewById<TextView>(R.id.btnRun)
-        val btnCalibrate = view.findViewById<TextView>(R.id.btnCalibrate)
+        val btnRun = view.findViewById<LinearLayout>(R.id.btnRun)
+        val btnCalibrate = view.findViewById<FrameLayout>(R.id.btnCalibrate)
 
-        // Drag dock by handle; short tap collapses/expands
+        // Drag dock by handle with smooth edge-snap; short tap collapses/expands
         var initialX = 0
         var initialY = 0
         var touchStartX = 0f
         var touchStartY = 0f
         var isDragging = false
 
-        handle.setOnTouchListener { _, event ->
+        handle.setOnTouchListener { v, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     initialX = params.x
@@ -130,8 +137,9 @@ class OverlayController(
                     val dy = (event.rawY - touchStartY).toInt()
                     if (abs(dx) > 10 || abs(dy) > 10) isDragging = true
                     if (isDragging) {
-                        params.x = initialX + dx
-                        params.y = initialY + dy
+                        val (screenW, screenH) = getScreenSize()
+                        params.x = (initialX + dx).coerceIn(0, (screenW - view.width).coerceAtLeast(0))
+                        params.y = (initialY + dy).coerceIn(dp(36), (screenH - view.height - dp(24)).coerceAtLeast(dp(36)))
                         runCatching { windowManager.updateViewLayout(view, params) }
                     }
                     true
@@ -139,12 +147,13 @@ class OverlayController(
 
                 MotionEvent.ACTION_UP -> {
                     if (isDragging) {
-                        prefs.dockPosX = params.x
-                        prefs.dockPosY = params.y
+                        snapDockToEdge(view, params)
                     } else {
+                        v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                         isCollapsed = !isCollapsed
                         body.visibility = if (isCollapsed) View.GONE else View.VISIBLE
-                        handle.text = if (isCollapsed) "◎" else "☰"
+                        vDragPill.visibility = if (isCollapsed) View.GONE else View.VISIBLE
+                        ivCollapsedIcon.visibility = if (isCollapsed) View.VISIBLE else View.GONE
                     }
                     true
                 }
@@ -153,7 +162,8 @@ class OverlayController(
             }
         }
 
-        btnAim.setOnClickListener {
+        btnAim.setOnClickListener { v ->
+            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             if (isAimArmed && recordingTarget == null) {
                 disarmAimMode()
             } else {
@@ -163,11 +173,13 @@ class OverlayController(
         }
 
         val setupPresetButton: (TextView, ThrowPreset) -> Unit = { btn, preset ->
-            btn.setOnClickListener {
+            btn.setOnClickListener { v ->
+                v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                 disarmAimMode()
                 triggerPresetQuickCatch(preset)
             }
-            btn.setOnLongClickListener {
+            btn.setOnLongClickListener { v ->
+                v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 recordingTarget = preset
                 armAimMode()
                 Toast.makeText(
@@ -183,15 +195,37 @@ class OverlayController(
         setupPresetButton(btnMid, ThrowPreset.MID)
         setupPresetButton(btnFar, ThrowPreset.FAR)
 
-        btnRun.setOnClickListener {
+        btnRun.setOnClickListener { v ->
+            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             val (w, h) = getScreenSize()
             engine.tapRunIcon(w, h)
         }
 
-        btnCalibrate.setOnClickListener {
+        btnCalibrate.setOnClickListener { v ->
+            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             disarmAimMode()
             showCalibration()
         }
+    }
+
+    private fun snapDockToEdge(view: View, params: WindowManager.LayoutParams) {
+        val (screenW, _) = getScreenSize()
+        val margin = dp(8)
+        val dockW = if (view.width > 0) view.width else dp(56)
+        val startX = params.x
+        val targetX = if (startX + dockW / 2 < screenW / 2) margin else (screenW - dockW - margin).coerceAtLeast(margin)
+
+        ValueAnimator.ofInt(startX, targetX).apply {
+            duration = 180L
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { anim ->
+                params.x = anim.animatedValue as Int
+                runCatching { windowManager.updateViewLayout(view, params) }
+            }
+            start()
+        }
+        prefs.dockPosX = targetX
+        prefs.dockPosY = params.y
     }
 
     private fun armAimMode() {
@@ -241,7 +275,6 @@ class OverlayController(
             }
         }
 
-        // Remove & re-add dock after captureView so the dock stays on top and clickable
         windowManager.addView(view, params)
         captureView = view
         isAimArmed = true
@@ -364,7 +397,8 @@ class OverlayController(
 
     private fun refreshDockVisuals() {
         val dv = dockView ?: return
-        val btnAim = dv.findViewById<TextView>(R.id.btnAim)
+        val btnAim = dv.findViewById<LinearLayout>(R.id.btnAim)
+        val tvAimLabel = dv.findViewById<TextView>(R.id.tvAimLabel)
         val btnClose = dv.findViewById<TextView>(R.id.btnClose)
         val btnMid = dv.findViewById<TextView>(R.id.btnMid)
         val btnFar = dv.findViewById<TextView>(R.id.btnFar)
@@ -372,19 +406,19 @@ class OverlayController(
         when {
             recordingTarget != null -> {
                 btnAim.setBackgroundResource(R.drawable.bg_btn_amber)
-                btnAim.text = "REC"
+                tvAimLabel.text = "REC"
             }
             isAimArmed -> {
                 btnAim.setBackgroundResource(R.drawable.bg_btn_active)
-                btnAim.text = "ON"
+                tvAimLabel.text = "ON"
             }
             else -> {
                 btnAim.setBackgroundResource(R.drawable.bg_btn_accent)
-                btnAim.text = "AIM"
+                tvAimLabel.text = "AIM"
             }
         }
 
-        // Indicate custom recorded presets with a subtle dot
+        // Indicate custom recorded presets with a crisp cyan dot
         btnClose.text = if (prefs.hasCustomPreset(ThrowPreset.CLOSE)) "C•" else "C"
         btnMid.text = if (prefs.hasCustomPreset(ThrowPreset.MID)) "M•" else "M"
         btnFar.text = if (prefs.hasCustomPreset(ThrowPreset.FAR)) "F•" else "F"
