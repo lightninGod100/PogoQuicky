@@ -1,10 +1,13 @@
 package com.pogoquicky.app.service
 
+import android.accessibilityservice.AccessibilityButtonController
 import android.accessibilityservice.AccessibilityService
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
+import android.widget.Toast
 import com.pogoquicky.app.data.QuickyPrefs
 import com.pogoquicky.app.gesture.QuickCatchEngine
 import com.pogoquicky.app.overlay.OverlayController
@@ -18,6 +21,8 @@ class QuickCatchAccessibilityService : AccessibilityService() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var lastKnownAppPkg: String? = null
     private var pendingHideRunnable: Runnable? = null
+    private var manualShowOverride: Boolean = false
+    private var accessibilityButtonCallback: AccessibilityButtonController.AccessibilityButtonCallback? = null
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -26,19 +31,55 @@ class QuickCatchAccessibilityService : AccessibilityService() {
         engine = QuickCatchEngine(this, prefs)
         overlayController = OverlayController(this, prefs, engine)
 
+        registerFloatingAccessibilityButton()
+
         if (prefs.dockEnabled) {
             syncDockVisibility()
         }
     }
 
+    private fun registerFloatingAccessibilityButton() {
+        runCatching {
+            val cb = object : AccessibilityButtonController.AccessibilityButtonCallback() {
+                override fun onClicked(controller: AccessibilityButtonController?) {
+                    mainHandler.post { handleAccessibilityButtonTap() }
+                }
+            }
+            accessibilityButtonCallback = cb
+            accessibilityButtonController.registerAccessibilityButtonCallback(cb)
+        }
+    }
+
+    /**
+     * Tapping Android's floating PogoQuicky Accessibility shortcut button ALWAYS brings
+     * the floating dock back on screen immediately (even if hidden by "Pokémon GO Only").
+     */
+    private fun handleAccessibilityButtonTap() {
+        if (!Settings.canDrawOverlays(this)) {
+            Toast.makeText(this, "Grant 'Display Over Apps' in PogoQuicky first", Toast.LENGTH_SHORT).show()
+            return
+        }
+        cancelPendingHide()
+        prefs.dockEnabled = true
+        manualShowOverride = true
+        overlayController.showAndExpandDock()
+    }
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
-        val pkg = event.packageName?.toString() ?: return
+        val type = event?.eventType ?: return
+        if (type != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+            type != AccessibilityEvent.TYPE_WINDOWS_CHANGED
+        ) return
 
-        // Ignore our own overlay, SystemUI, keyboards, and OEM Game Space / Live Alert banners
-        if (isIgnoredOverlayPackage(pkg)) return
+        val pkg = event.packageName?.toString()
+        if (pkg != null && !isIgnoredOverlayPackage(pkg)) {
+            // If user genuinely switched to a different app, clear manual override so auto-hide can work again
+            if (pkg != lastKnownAppPkg && !pkg.startsWith(POGO_PACKAGE_PREFIX)) {
+                manualShowOverride = false
+            }
+            lastKnownAppPkg = pkg
+        }
 
-        lastKnownAppPkg = pkg
         syncDockVisibility()
     }
 
@@ -48,6 +89,10 @@ class QuickCatchAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         cancelPendingHide()
+        accessibilityButtonCallback?.let { cb ->
+            runCatching { accessibilityButtonController.unregisterAccessibilityButtonCallback(cb) }
+        }
+        accessibilityButtonCallback = null
         if (::overlayController.isInitialized) {
             overlayController.hideDock()
         }
@@ -62,57 +107,90 @@ class QuickCatchAccessibilityService : AccessibilityService() {
         cancelPendingHide()
 
         if (!prefs.dockEnabled) {
+            manualShowOverride = false
             overlayController.hideDock()
             return
         }
-        if (!prefs.onlyInPogo) {
+        if (!prefs.onlyInPogo || manualShowOverride) {
             overlayController.showDock()
             return
         }
 
-        if (isPogoCurrentlyVisible()) {
-            overlayController.setDockVisibility(true)
-        } else {
-            // Brief debounce so transient OEM popups/game-toolkit banners don't hide the dock mid-catch
-            val hideTask = Runnable {
-                if (prefs.dockEnabled && prefs.onlyInPogo && !isPogoCurrentlyVisible()) {
-                    overlayController.setDockVisibility(false)
-                }
+        when (detectPogoState()) {
+            PogoState.IN_POGO -> {
+                overlayController.setDockVisibility(true)
             }
-            pendingHideRunnable = hideTask
-            mainHandler.postDelayed(hideTask, 350L)
+            PogoState.DEFINITELY_OTHER_APP -> {
+                // Brief debounce so transient OEM popups/game-toolkit banners don't hide the dock
+                val hideTask = Runnable {
+                    if (prefs.dockEnabled && prefs.onlyInPogo && !manualShowOverride &&
+                        detectPogoState() == PogoState.DEFINITELY_OTHER_APP
+                    ) {
+                        overlayController.setDockVisibility(false)
+                    }
+                }
+                pendingHideRunnable = hideTask
+                mainHandler.postDelayed(hideTask, 400L)
+            }
+            PogoState.UNKNOWN -> {
+                // Main priority: never hide the dock on ambiguous/system-overlay window states
+            }
         }
     }
 
+    private enum class PogoState { IN_POGO, DEFINITELY_OTHER_APP, UNKNOWN }
+
     /**
-     * Checks all interactive application windows first (immune to OEM Game Space, Live Alerts,
-     * volume popups, and notification shade), falling back to rootInActiveWindow and lastKnownAppPkg.
+     * Inspects all interactive TYPE_APPLICATION windows (requires canRetrieveWindowContent=true
+     * and flagRetrieveInteractiveWindows). Prioritizes keeping the dock visible whenever Pokémon GO
+     * is present or when window info is ambiguous.
      */
-    private fun isPogoCurrentlyVisible(): Boolean {
+    private fun detectPogoState(): PogoState {
         val activeWindows = runCatching { windows }.getOrNull()
         if (!activeWindows.isNullOrEmpty()) {
-            val hasPogoAppWindow = activeWindows.any { win ->
-                if (win.type != AccessibilityWindowInfo.TYPE_APPLICATION) return@any false
-                val rootPkg = runCatching { win.root?.packageName?.toString() }.getOrNull()
-                rootPkg?.startsWith(POGO_PACKAGE_PREFIX) == true
-            }
-            if (hasPogoAppWindow) return true
+            var sawOtherRealApp = false
+            for (win in activeWindows) {
+                if (win.type != AccessibilityWindowInfo.TYPE_APPLICATION) continue
+                val title = runCatching { win.title?.toString() }.getOrNull()
+                val rootNode = runCatching { win.root }.getOrNull()
+                val rootPkg = rootNode?.packageName?.toString()
+                runCatching { rootNode?.recycle() }
 
-            // If another real TYPE_APPLICATION window is visible and PoGo is not among them, PoGo is not foreground
-            val hasOtherAppWindow = activeWindows.any { win ->
-                if (win.type != AccessibilityWindowInfo.TYPE_APPLICATION) return@any false
-                val rootPkg = runCatching { win.root?.packageName?.toString() }.getOrNull()
-                rootPkg != null && !isIgnoredOverlayPackage(rootPkg)
+                if (rootPkg?.startsWith(POGO_PACKAGE_PREFIX) == true ||
+                    title?.contains("Pokémon GO", ignoreCase = true) == true ||
+                    title?.contains("Pokemon GO", ignoreCase = true) == true
+                ) {
+                    return PogoState.IN_POGO
+                }
+
+                if (rootPkg != null && !isIgnoredOverlayPackage(rootPkg)) {
+                    sawOtherRealApp = true
+                }
             }
-            if (hasOtherAppWindow) return false
+            if (sawOtherRealApp) return PogoState.DEFINITELY_OTHER_APP
         }
 
-        val rootPkg = runCatching { rootInActiveWindow?.packageName?.toString() }.getOrNull()
+        val rootNode = runCatching { rootInActiveWindow }.getOrNull()
+        val rootPkg = rootNode?.packageName?.toString()
+        runCatching { rootNode?.recycle() }
         if (rootPkg != null && !isIgnoredOverlayPackage(rootPkg)) {
-            return rootPkg.startsWith(POGO_PACKAGE_PREFIX)
+            return if (rootPkg.startsWith(POGO_PACKAGE_PREFIX)) {
+                PogoState.IN_POGO
+            } else {
+                PogoState.DEFINITELY_OTHER_APP
+            }
         }
 
-        return lastKnownAppPkg?.startsWith(POGO_PACKAGE_PREFIX) == true
+        val fallback = lastKnownAppPkg
+        if (fallback != null) {
+            return if (fallback.startsWith(POGO_PACKAGE_PREFIX)) {
+                PogoState.IN_POGO
+            } else {
+                PogoState.DEFINITELY_OTHER_APP
+            }
+        }
+
+        return PogoState.UNKNOWN
     }
 
     private fun isIgnoredOverlayPackage(pkg: String): Boolean {
@@ -141,11 +219,10 @@ class QuickCatchAccessibilityService : AccessibilityService() {
 
         // OEM Game Space / Live Alerts / Input methods that fire transient window events over games
         private val IGNORED_PREFIXES = listOf(
-            "com.oplus.games",
-            "com.coloros.gamespace",
+            "com.oplus.",
+            "com.coloros.",
             "com.oneplus.gamespace",
-            "com.oplus.exsystemservice",
-            "com.oplus.notificationmanager",
+            "com.heytap.",
             "com.samsung.android.game.",
             "com.miui.securitycenter",
             "com.google.android.inputmethod",

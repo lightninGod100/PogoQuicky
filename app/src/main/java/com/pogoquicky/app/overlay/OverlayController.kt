@@ -49,9 +49,15 @@ class OverlayController(
 
     fun showDock() {
         if (!Settings.canDrawOverlays(context)) return
-        if (dockView != null) {
-            dockView?.visibility = View.VISIBLE
-            return
+        val existing = dockView
+        if (existing != null) {
+            if (existing.isAttachedToWindow) {
+                existing.visibility = View.VISIBLE
+                return
+            } else {
+                dockView = null
+                dockParams = null
+            }
         }
 
         val (screenW, screenH) = getScreenSize()
@@ -89,6 +95,17 @@ class OverlayController(
         }
         dockView = null
         dockParams = null
+    }
+
+    fun showAndExpandDock() {
+        showDock()
+        val dv = dockView ?: return
+        isCollapsed = false
+        dv.findViewById<LinearLayout>(R.id.dockBody)?.visibility = View.VISIBLE
+        dv.findViewById<View>(R.id.vDragPill)?.visibility = View.VISIBLE
+        dv.findViewById<ImageView>(R.id.ivCollapsedIcon)?.visibility = View.GONE
+        dv.visibility = View.VISIBLE
+        refreshDockVisuals()
     }
 
     fun setDockVisibility(visible: Boolean) {
