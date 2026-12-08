@@ -33,9 +33,30 @@ class ThrowCaptureView(
     var recordingPreset: ThrowPreset? = null
         set(value) {
             field = value
+            resetTargetForPreset(value)
             updateColors()
             invalidate()
         }
+
+    // Draggable & resizable target catch ring (local canvas coordinates)
+    private var targetX: Float = screenWidth * 0.50f
+    private var targetY: Float = screenHeight * 0.48f - topOffsetPx
+    private var outerRadius: Float = screenWidth * 0.115f
+    private var isDraggingTarget: Boolean = false
+    private val minusRect = RectF()
+    private val plusRect = RectF()
+
+    private fun resetTargetForPreset(preset: ThrowPreset?) {
+        val (yRatio, rRatio) = when (preset) {
+            ThrowPreset.CLOSE -> 0.53f to 0.135f
+            ThrowPreset.MID -> 0.48f to 0.115f
+            ThrowPreset.FAR -> 0.42f to 0.095f
+            null -> 0.48f to 0.115f
+        }
+        targetX = screenWidth * 0.50f
+        targetY = screenHeight * yRatio - topOffsetPx
+        outerRadius = screenWidth * rRatio
+    }
 
     private val bracketPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -153,8 +174,8 @@ class ThrowCaptureView(
 
         // Frosted pill banner at top of capture area
         val label = recordingPreset?.let {
-            "● REC ${it.displayName.uppercase()}  ·  Aim at ring & flick"
-        } ?: "● AIM READY  ·  Flick to Quick Catch"
+            "● REC ${it.displayName.uppercase()}  ·  Drag ring, then flick"
+        } ?: "● AIM READY  ·  Drag ring or flick to throw"
 
         val textWidth = bannerTextPaint.measureText(label)
         val cx = width / 2f
@@ -164,7 +185,7 @@ class ThrowCaptureView(
         canvas.drawRoundRect(pillRect, 31f, 31f, bannerStrokePaint)
         canvas.drawText(label, cx, pillTop + 42f, bannerTextPaint)
 
-        // Draw Pokémon catch-ring target guide (outer white, Great green, Excellent amber)
+        // Draw draggable & resizable Pokémon catch-ring target guide
         drawTargetRings(canvas)
 
         // Dual-layer glowing finger trail
@@ -176,22 +197,17 @@ class ThrowCaptureView(
 
     private fun drawTargetRings(canvas: Canvas) {
         val isRec = recordingPreset != null
-        val (targetYRatio, outerRadiusRatio) = when (recordingPreset) {
-            ThrowPreset.CLOSE -> 0.53f to 0.135f
-            ThrowPreset.MID -> 0.48f to 0.115f
-            ThrowPreset.FAR -> 0.42f to 0.095f
-            null -> 0.48f to 0.115f
+        val outerR = outerRadius
+
+        // Highlight ring brighter when actively dragging or recording
+        ringOuterPaint.alpha = when {
+            isDraggingTarget -> 255
+            isRec -> 205
+            else -> 125
         }
-
-        val targetX = screenWidth * 0.50f
-        val targetY = screenHeight * targetYRatio - topOffsetPx
-        val outerR = screenWidth * outerRadiusRatio
-
-        // Slightly more prominent in REC mode so user can target accurately while recording
-        ringOuterPaint.alpha = if (isRec) 195 else 105
-        ringGreatPaint.alpha = if (isRec) 175 else 85
-        ringExcellentPaint.alpha = if (isRec) 210 else 95
-        ringCrossPaint.alpha = if (isRec) 120 else 60
+        ringGreatPaint.alpha = if (isRec || isDraggingTarget) 185 else 95
+        ringExcellentPaint.alpha = if (isRec || isDraggingTarget) 220 else 105
+        ringCrossPaint.alpha = if (isRec || isDraggingTarget) 140 else 70
 
         // Outer white ring, Great (~55%) ring, Excellent (~28%) bullseye
         canvas.drawCircle(targetX, targetY, outerR, ringOuterPaint)
@@ -202,10 +218,22 @@ class ThrowCaptureView(
         canvas.drawLine(targetX - 18f, targetY, targetX + 18f, targetY, ringCrossPaint)
         canvas.drawLine(targetX, targetY - 18f, targetX, targetY + 18f, ringCrossPaint)
 
-        if (isRec) {
-            hintTextPaint.color = Color.parseColor("#DDFFFFFF")
-            canvas.drawText("TARGET", targetX, targetY - outerR - 14f, hintTextPaint)
-        }
+        // Compact resize chips ( −  TARGET  + ) above the ring
+        val chipY = (targetY - outerR - 34f).coerceAtLeast(108f)
+        val chipSize = 44f
+        minusRect.set(targetX - 108f, chipY - chipSize / 2f, targetX - 108f + chipSize, chipY + chipSize / 2f)
+        plusRect.set(targetX + 108f - chipSize, chipY - chipSize / 2f, targetX + 108f, chipY + chipSize / 2f)
+
+        canvas.drawRoundRect(minusRect, 14f, 14f, bannerBgPaint)
+        canvas.drawRoundRect(plusRect, 14f, 14f, bannerBgPaint)
+        hintTextPaint.color = Color.parseColor("#EEFFFFFF")
+        hintTextPaint.textSize = 30f
+        canvas.drawText("−", minusRect.centerX(), minusRect.centerY() + 10f, hintTextPaint)
+        canvas.drawText("+", plusRect.centerX(), plusRect.centerY() + 10f, hintTextPaint)
+
+        hintTextPaint.textSize = 22f
+        hintTextPaint.color = if (isDraggingTarget) Color.parseColor("#FF22D3EE") else Color.parseColor("#DDFFFFFF")
+        canvas.drawText("DRAG", targetX, chipY + 8f, hintTextPaint)
 
         // Subtle Poké Ball start-position ring so user knows where to place their thumb
         val startX = screenWidth * ballStartXRatio
@@ -214,8 +242,9 @@ class ThrowCaptureView(
         startBallPaint.color = if (isRec) Color.parseColor("#99F59E0B") else Color.parseColor("#6622D3EE")
         canvas.drawCircle(startX, startY, startR, startBallPaint)
         if (isRec) {
+            hintTextPaint.textSize = 22f
             hintTextPaint.color = Color.parseColor("#DDF59E0B")
-            canvas.drawText("START HERE", startX, startY + startR + 30f, hintTextPaint)
+            canvas.drawText("START HERE", startX, startY + startR + 28f, hintTextPaint)
         }
     }
 
@@ -223,6 +252,27 @@ class ThrowCaptureView(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                // Check resize buttons first
+                if (minusRect.contains(event.x, event.y)) {
+                    outerRadius = (outerRadius - screenWidth * 0.015f).coerceAtLeast(screenWidth * 0.055f)
+                    invalidate()
+                    return true
+                }
+                if (plusRect.contains(event.x, event.y)) {
+                    outerRadius = (outerRadius + screenWidth * 0.015f).coerceAtMost(screenWidth * 0.24f)
+                    invalidate()
+                    return true
+                }
+
+                // Check if user grabbed inside the target ring to reposition it
+                val distToTarget = hypot(event.x - targetX, event.y - targetY)
+                if (distToTarget <= outerRadius + 16f) {
+                    isDraggingTarget = true
+                    invalidate()
+                    return true
+                }
+
+                isDraggingTarget = false
                 samples.clear()
                 drawPath.reset()
                 totalDistancePx = 0f
@@ -235,6 +285,12 @@ class ThrowCaptureView(
             }
 
             MotionEvent.ACTION_MOVE -> {
+                if (isDraggingTarget) {
+                    targetX = event.x.coerceIn(outerRadius + 12f, (width - outerRadius - 12f).coerceAtLeast(outerRadius + 12f))
+                    targetY = event.y.coerceIn(110f + outerRadius, (height - outerRadius - 12f).coerceAtLeast(120f))
+                    invalidate()
+                    return true
+                }
                 for (h in 0 until event.historySize) {
                     val hx = event.getHistoricalX(h)
                     val hy = event.getHistoricalY(h)
@@ -264,6 +320,11 @@ class ThrowCaptureView(
             }
 
             MotionEvent.ACTION_UP -> {
+                if (isDraggingTarget) {
+                    isDraggingTarget = false
+                    invalidate()
+                    return true
+                }
                 recordSample(event.rawX, event.rawY, SystemClock.uptimeMillis())
                 drawPath.reset()
                 invalidate()
@@ -285,6 +346,7 @@ class ThrowCaptureView(
             }
 
             MotionEvent.ACTION_CANCEL -> {
+                isDraggingTarget = false
                 samples.clear()
                 drawPath.reset()
                 invalidate()
