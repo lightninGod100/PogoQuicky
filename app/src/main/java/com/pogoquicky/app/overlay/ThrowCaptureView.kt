@@ -47,11 +47,13 @@ class ThrowCaptureView(
     private val plusRect = RectF()
 
     private fun resetTargetForPreset(preset: ThrowPreset?) {
-        val (yRatio, rRatio) = when (preset) {
-            ThrowPreset.CLOSE -> 0.53f to 0.135f
-            ThrowPreset.MID -> 0.48f to 0.115f
-            ThrowPreset.FAR -> 0.42f to 0.095f
-            null -> 0.48f to 0.115f
+        val (yRatio, rRatio) = if (preset == null) {
+            0.48f to 0.115f
+        } else {
+            val frac = ((preset.index - 1).toFloat() / (ThrowPreset.MAX_SLOTS - 1).toFloat()).coerceIn(0f, 1f)
+            val y = 0.55f - 0.18f * frac // 0.55 (close) -> 0.37 (very far)
+            val r = 0.14f - 0.055f * frac // 0.14 (large) -> 0.085 (small)
+            y to r
         }
         targetX = screenWidth * 0.50f
         targetY = screenHeight * yRatio - topOffsetPx

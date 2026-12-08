@@ -6,10 +6,23 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-enum class ThrowPreset(val shortLabel: String, val displayName: String) {
-    CLOSE("C", "Close"),
-    MID("M", "Mid"),
-    FAR("F", "Far")
+enum class ThrowPreset(val index: Int, val shortLabel: String, val displayName: String) {
+    SLOT_1(1, "1", "Dist 1"),
+    SLOT_2(2, "2", "Dist 2"),
+    SLOT_3(3, "3", "Dist 3"),
+    SLOT_4(4, "4", "Dist 4"),
+    SLOT_5(5, "5", "Dist 5"),
+    SLOT_6(6, "6", "Dist 6"),
+    SLOT_7(7, "7", "Dist 7");
+
+    companion object {
+        const val MIN_SLOTS = 1
+        const val MAX_SLOTS = 7
+        const val DEFAULT_SLOTS = 5
+
+        fun forCount(count: Int): List<ThrowPreset> =
+            entries.take(count.coerceIn(MIN_SLOTS, MAX_SLOTS))
+    }
 }
 
 data class TouchSample(
@@ -89,7 +102,7 @@ data class ThrowPath(
         }
 
         /**
-         * Generates a realistic curveball spin + diagonal release for Close / Mid / Far presets.
+         * Generates a realistic curveball spin + diagonal release interpolated across slots 1..slotCount.
          * Counter-clockwise spin curves right -> release diagonally up-left.
          * Clockwise spin curves left -> release diagonally up-right.
          */
@@ -97,7 +110,8 @@ data class ThrowPath(
             preset: ThrowPreset,
             startX: Float,
             startY: Float,
-            clockwise: Boolean
+            clockwise: Boolean,
+            totalSlots: Int = ThrowPreset.DEFAULT_SLOTS
         ): ThrowPath {
             val samples = ArrayList<TouchSample>()
             val spinDurationMs = 340L
@@ -122,30 +136,23 @@ data class ThrowPath(
                 samples.add(TouchSample(x, y, t))
             }
 
-            // Release flick parameters by distance (fast upward sweep for Unity throw physics)
-            val (targetX, targetY, flickMs) = when (preset) {
-                ThrowPreset.CLOSE -> Triple(
-                    if (clockwise) 0.70f else 0.30f,
-                    0.50f,
-                    125L
-                )
-                ThrowPreset.MID -> Triple(
-                    if (clockwise) 0.74f else 0.26f,
-                    0.34f,
-                    115L
-                )
-                ThrowPreset.FAR -> Triple(
-                    if (clockwise) 0.78f else 0.22f,
-                    0.18f,
-                    105L
-                )
+            // Normalized distance fraction 0f (closest) .. 1f (farthest)
+            val denom = (totalSlots - 1).coerceAtLeast(1)
+            val distFrac = ((preset.index - 1).toFloat() / denom.toFloat()).coerceIn(0f, 1f)
+
+            // Interpolate release point & speed smoothly from Close (0f) to Ultra-Far (1f)
+            val targetX = if (clockwise) {
+                0.68f + 0.12f * distFrac // 0.68 -> 0.80
+            } else {
+                0.32f - 0.12f * distFrac // 0.32 -> 0.20
             }
+            val targetY = 0.54f - 0.38f * distFrac // 0.54 (close) -> 0.16 (far)
+            val flickMs = (130L - (30f * distFrac).toLong()).coerceIn(95L, 135L)
 
             val lastSpin = samples.last()
             val flickSteps = 8
             for (i in 1..flickSteps) {
                 val frac = i.toFloat() / flickSteps
-                // Slight ease-out curve for natural flick
                 val x = lastSpin.xRatio + (targetX - lastSpin.xRatio) * frac
                 val y = lastSpin.yRatio + (targetY - lastSpin.yRatio) * frac
                 val t = spinDurationMs + (flickMs * frac).toLong()

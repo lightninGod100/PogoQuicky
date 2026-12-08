@@ -65,6 +65,12 @@ class QuickCatchAccessibilityService : AccessibilityService() {
         overlayController.setDockVisibility(inPogo)
     }
 
+    fun refreshDockPresets() {
+        if (::overlayController.isInitialized) {
+            overlayController.rebuildPresetButtons()
+        }
+    }
+
     fun isDockShowing(): Boolean =
         ::overlayController.isInitialized && overlayController.isDockShowing()
 

@@ -108,9 +108,6 @@ class OverlayController(
         val ivCollapsedIcon = view.findViewById<ImageView>(R.id.ivCollapsedIcon)
         val body = view.findViewById<LinearLayout>(R.id.dockBody)
         val btnAim = view.findViewById<LinearLayout>(R.id.btnAim)
-        val btnClose = view.findViewById<TextView>(R.id.btnClose)
-        val btnMid = view.findViewById<TextView>(R.id.btnMid)
-        val btnFar = view.findViewById<TextView>(R.id.btnFar)
         val btnRun = view.findViewById<LinearLayout>(R.id.btnRun)
         val btnCalibrate = view.findViewById<FrameLayout>(R.id.btnCalibrate)
 
@@ -172,28 +169,7 @@ class OverlayController(
             }
         }
 
-        val setupPresetButton: (TextView, ThrowPreset) -> Unit = { btn, preset ->
-            btn.setOnClickListener { v ->
-                v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                disarmAimMode()
-                triggerPresetQuickCatch(preset)
-            }
-            btn.setOnLongClickListener { v ->
-                v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                recordingTarget = preset
-                armAimMode()
-                Toast.makeText(
-                    context,
-                    "Flick once to save custom [${preset.displayName}] throw",
-                    Toast.LENGTH_SHORT
-                ).show()
-                true
-            }
-        }
-
-        setupPresetButton(btnClose, ThrowPreset.CLOSE)
-        setupPresetButton(btnMid, ThrowPreset.MID)
-        setupPresetButton(btnFar, ThrowPreset.FAR)
+        populatePresetButtons(view)
 
         btnRun.setOnClickListener { v ->
             v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
@@ -205,6 +181,55 @@ class OverlayController(
             v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             disarmAimMode()
             showCalibration()
+        }
+    }
+
+    fun rebuildPresetButtons() {
+        val dv = dockView ?: return
+        populatePresetButtons(dv)
+        refreshDockVisuals()
+    }
+
+    private fun populatePresetButtons(view: View) {
+        val container = view.findViewById<LinearLayout>(R.id.presetContainer) ?: return
+        container.removeAllViews()
+
+        val count = prefs.presetCount
+        val presets = ThrowPreset.forCount(count)
+        // Compact height when 6-7 slots are shown so the dock stays thumb-friendly
+        val btnHeightDp = if (count >= 6) 28 else 32
+        val gapDp = if (count >= 6) 4 else 5
+
+        presets.forEachIndexed { idx, preset ->
+            val btn = TextView(context).apply {
+                tag = preset
+                layoutParams = LinearLayout.LayoutParams(dp(44), dp(btnHeightDp)).apply {
+                    if (idx > 0) topMargin = dp(gapDp)
+                }
+                setBackgroundResource(R.drawable.bg_btn_surface)
+                gravity = Gravity.CENTER
+                text = if (prefs.hasCustomPreset(preset)) "${preset.shortLabel}•" else preset.shortLabel
+                setTextColor(context.getColor(R.color.text_primary))
+                textSize = if (count >= 6) 12f else 13f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setOnClickListener { v ->
+                    v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    disarmAimMode()
+                    triggerPresetQuickCatch(preset)
+                }
+                setOnLongClickListener { v ->
+                    v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                    recordingTarget = preset
+                    armAimMode()
+                    Toast.makeText(
+                        context,
+                        "Drag ring & flick to save [${preset.displayName}]",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    true
+                }
+            }
+            container.addView(btn)
         }
     }
 
@@ -332,7 +357,8 @@ class OverlayController(
                 preset = preset,
                 startX = prefs.ballStartX,
                 startY = prefs.ballStartY,
-                clockwise = prefs.clockwiseSpin
+                clockwise = prefs.clockwiseSpin,
+                totalSlots = prefs.presetCount
             )
 
         mainHandler.postDelayed({
@@ -402,9 +428,7 @@ class OverlayController(
         val dv = dockView ?: return
         val btnAim = dv.findViewById<LinearLayout>(R.id.btnAim)
         val tvAimLabel = dv.findViewById<TextView>(R.id.tvAimLabel)
-        val btnClose = dv.findViewById<TextView>(R.id.btnClose)
-        val btnMid = dv.findViewById<TextView>(R.id.btnMid)
-        val btnFar = dv.findViewById<TextView>(R.id.btnFar)
+        val presetContainer = dv.findViewById<LinearLayout>(R.id.presetContainer)
 
         when {
             recordingTarget != null -> {
@@ -421,10 +445,14 @@ class OverlayController(
             }
         }
 
-        // Indicate custom recorded presets with a crisp cyan dot
-        btnClose.text = if (prefs.hasCustomPreset(ThrowPreset.CLOSE)) "C•" else "C"
-        btnMid.text = if (prefs.hasCustomPreset(ThrowPreset.MID)) "M•" else "M"
-        btnFar.text = if (prefs.hasCustomPreset(ThrowPreset.FAR)) "F•" else "F"
+        // Update custom-recorded dot indicator for each dynamic preset button
+        if (presetContainer != null) {
+            for (i in 0 until presetContainer.childCount) {
+                val child = presetContainer.getChildAt(i) as? TextView ?: continue
+                val preset = child.tag as? ThrowPreset ?: continue
+                child.text = if (prefs.hasCustomPreset(preset)) "${preset.shortLabel}•" else preset.shortLabel
+            }
+        }
     }
 
     private fun getScreenSize(): Pair<Int, Int> {

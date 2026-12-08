@@ -28,6 +28,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnAppInfo: TextView
     private lateinit var btnToggleDock: TextView
     private lateinit var btnResetCalibration: TextView
+    private lateinit var btnPresetMinus: TextView
+    private lateinit var btnPresetPlus: TextView
+    private lateinit var tvPresetCount: TextView
     private lateinit var layoutSideloadTip: LinearLayout
 
     private lateinit var swOnlyInPogo: SwitchMaterial
@@ -61,6 +64,9 @@ class MainActivity : AppCompatActivity() {
         btnAppInfo = findViewById(R.id.btnAppInfo)
         btnToggleDock = findViewById(R.id.btnToggleDock)
         btnResetCalibration = findViewById(R.id.btnResetCalibration)
+        btnPresetMinus = findViewById(R.id.btnPresetMinus)
+        btnPresetPlus = findViewById(R.id.btnPresetPlus)
+        tvPresetCount = findViewById(R.id.tvPresetCount)
         layoutSideloadTip = findViewById(R.id.layoutSideloadTip)
 
         swOnlyInPogo = findViewById(R.id.swOnlyInPogo)
@@ -140,7 +146,24 @@ class MainActivity : AppCompatActivity() {
 
         btnResetCalibration.setOnClickListener {
             prefs.resetCalibrationAndPresets()
+            QuickCatchAccessibilityService.instance?.refreshDockPresets()
             Toast.makeText(this, "Calibration & custom presets reset", Toast.LENGTH_SHORT).show()
+        }
+
+        btnPresetMinus.setOnClickListener {
+            if (prefs.presetCount > com.pogoquicky.app.gesture.ThrowPreset.MIN_SLOTS) {
+                prefs.presetCount = prefs.presetCount - 1
+                tvPresetCount.text = prefs.presetCount.toString()
+                QuickCatchAccessibilityService.instance?.refreshDockPresets()
+            }
+        }
+
+        btnPresetPlus.setOnClickListener {
+            if (prefs.presetCount < com.pogoquicky.app.gesture.ThrowPreset.MAX_SLOTS) {
+                prefs.presetCount = prefs.presetCount + 1
+                tvPresetCount.text = prefs.presetCount.toString()
+                QuickCatchAccessibilityService.instance?.refreshDockPresets()
+            }
         }
     }
 
@@ -183,6 +206,7 @@ class MainActivity : AppCompatActivity() {
         // Hide Android 13-15 sideload hint once Accessibility is already active
         layoutSideloadTip.visibility = if (serviceRunning) View.GONE else View.VISIBLE
 
+        tvPresetCount.text = prefs.presetCount.toString()
         swOnlyInPogo.isChecked = prefs.onlyInPogo
         swAutoDismiss.isChecked = prefs.autoDismissTray
         swAutoRun.isChecked = prefs.autoRunAfterThrow

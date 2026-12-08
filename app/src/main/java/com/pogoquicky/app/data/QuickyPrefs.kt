@@ -70,6 +70,13 @@ class QuickyPrefs(context: Context) {
         get() = prefs.getBoolean(KEY_CLOCKWISE_SPIN, false)
         set(value) = prefs.edit().putBoolean(KEY_CLOCKWISE_SPIN, value).apply()
 
+    var presetCount: Int
+        get() = prefs.getInt(KEY_PRESET_COUNT, ThrowPreset.DEFAULT_SLOTS)
+            .coerceIn(ThrowPreset.MIN_SLOTS, ThrowPreset.MAX_SLOTS)
+        set(value) = prefs.edit()
+            .putInt(KEY_PRESET_COUNT, value.coerceIn(ThrowPreset.MIN_SLOTS, ThrowPreset.MAX_SLOTS))
+            .apply()
+
     var dockPosX: Int
         get() = prefs.getInt(KEY_DOCK_X, -1)
         set(value) = prefs.edit().putInt(KEY_DOCK_X, value).apply()
@@ -96,7 +103,7 @@ class QuickyPrefs(context: Context) {
         prefs.contains("custom_preset_${preset.name}")
 
     fun resetCalibrationAndPresets() {
-        prefs.edit()
+        val editor = prefs.edit()
             .putFloat(KEY_BALL_ICON_X, DEFAULT_BALL_ICON_X)
             .putFloat(KEY_BALL_ICON_Y, DEFAULT_BALL_ICON_Y)
             .putFloat(KEY_BALL_START_X, DEFAULT_BALL_START_X)
@@ -105,10 +112,10 @@ class QuickyPrefs(context: Context) {
             .putFloat(KEY_DISMISS_Y, DEFAULT_DISMISS_Y)
             .putFloat(KEY_RUN_ICON_X, DEFAULT_RUN_ICON_X)
             .putFloat(KEY_RUN_ICON_Y, DEFAULT_RUN_ICON_Y)
-            .remove("custom_preset_${ThrowPreset.CLOSE.name}")
-            .remove("custom_preset_${ThrowPreset.MID.name}")
-            .remove("custom_preset_${ThrowPreset.FAR.name}")
-            .apply()
+        for (preset in ThrowPreset.entries) {
+            editor.remove("custom_preset_${preset.name}")
+        }
+        editor.apply()
     }
 
     companion object {
@@ -137,6 +144,7 @@ class QuickyPrefs(context: Context) {
         private const val KEY_CONTINUOUS_AIM = "continuous_aim"
         private const val KEY_HUMANIZE = "humanize"
         private const val KEY_CLOCKWISE_SPIN = "clockwise_spin"
+        private const val KEY_PRESET_COUNT = "preset_count"
         private const val KEY_DOCK_X = "dock_x"
         private const val KEY_DOCK_Y = "dock_y"
     }
