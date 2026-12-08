@@ -477,8 +477,8 @@
                     android:id="@+id/swOnlyInPogo"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:thumbTint="@color/text_primary"
-                    app:trackTint="@color/accent_cyan_deep" />
+                    app:thumbTint="@color/switch_thumb_tint"
+                    app:trackTint="@color/switch_track_tint" />
             </LinearLayout>
 
             <View
@@ -521,8 +521,8 @@
                     android:id="@+id/swAutoDismiss"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:thumbTint="@color/text_primary"
-                    app:trackTint="@color/accent_cyan_deep" />
+                    app:thumbTint="@color/switch_thumb_tint"
+                    app:trackTint="@color/switch_track_tint" />
             </LinearLayout>
 
             <View
@@ -565,8 +565,8 @@
                     android:id="@+id/swAutoRun"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:thumbTint="@color/text_primary"
-                    app:trackTint="@color/accent_cyan_deep" />
+                    app:thumbTint="@color/switch_thumb_tint"
+                    app:trackTint="@color/switch_track_tint" />
             </LinearLayout>
 
             <View
@@ -609,8 +609,8 @@
                     android:id="@+id/swContinuousAim"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:thumbTint="@color/text_primary"
-                    app:trackTint="@color/accent_cyan_deep" />
+                    app:thumbTint="@color/switch_thumb_tint"
+                    app:trackTint="@color/switch_track_tint" />
             </LinearLayout>
 
             <View
@@ -653,8 +653,8 @@
                     android:id="@+id/swHumanize"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:thumbTint="@color/text_primary"
-                    app:trackTint="@color/accent_cyan_deep" />
+                    app:thumbTint="@color/switch_thumb_tint"
+                    app:trackTint="@color/switch_track_tint" />
             </LinearLayout>
 
             <View
@@ -697,8 +697,8 @@
                     android:id="@+id/swClockwiseSpin"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:thumbTint="@color/text_primary"
-                    app:trackTint="@color/accent_cyan_deep" />
+                    app:thumbTint="@color/switch_thumb_tint"
+                    app:trackTint="@color/switch_track_tint" />
             </LinearLayout>
 
             <TextView
