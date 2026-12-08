@@ -1,0 +1,408 @@
+package com.pogoquicky.app.overlay
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.PixelFormat
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.util.DisplayMetrics
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import com.pogoquicky.app.R
+import com.pogoquicky.app.data.QuickyPrefs
+import com.pogoquicky.app.gesture.QuickCatchEngine
+import com.pogoquicky.app.gesture.ThrowPath
+import com.pogoquicky.app.gesture.ThrowPreset
+import kotlin.math.abs
+
+class OverlayController(
+    private val context: Context,
+    private val prefs: QuickyPrefs,
+    private val engine: QuickCatchEngine
+) {
+    private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    private var dockView: View? = null
+    private var dockParams: WindowManager.LayoutParams? = null
+    private var captureView: ThrowCaptureView? = null
+    private var calibrationView: CalibrationOverlayView? = null
+
+    private var isCollapsed = false
+    private var isAimArmed = false
+    private var recordingTarget: ThrowPreset? = null
+
+    fun isDockShowing(): Boolean = dockView != null
+
+    fun showDock() {
+        if (!Settings.canDrawOverlays(context)) return
+        if (dockView != null) {
+            dockView?.visibility = View.VISIBLE
+            return
+        }
+
+        val (screenW, screenH) = getScreenSize()
+        val view = LayoutInflater.from(context).inflate(R.layout.overlay_dock, null)
+
+        val defaultX = screenW - dp(68)
+        val defaultY = (screenH * 0.42f).toInt()
+        val savedX = if (prefs.dockPosX >= 0) prefs.dockPosX.coerceIn(0, screenW - dp(62)) else defaultX
+        val savedY = if (prefs.dockPosY >= 0) prefs.dockPosY.coerceIn(dp(40), screenH - dp(240)) else defaultY
+
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = savedX
+            y = savedY
+        }
+
+        bindDockControls(view, params)
+        windowManager.addView(view, params)
+        dockView = view
+        dockParams = params
+        refreshDockVisuals()
+    }
+
+    fun hideDock() {
+        disarmAimMode()
+        hideCalibration()
+        dockView?.let {
+            runCatching { windowManager.removeView(it) }
+        }
+        dockView = null
+        dockParams = null
+    }
+
+    fun setDockVisibility(visible: Boolean) {
+        if (visible) {
+            if (prefs.dockEnabled) showDock()
+        } else {
+            disarmAimMode()
+            hideCalibration()
+            dockView?.visibility = View.GONE
+        }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun bindDockControls(view: View, params: WindowManager.LayoutParams) {
+        val handle = view.findViewById<TextView>(R.id.tvHandle)
+        val body = view.findViewById<LinearLayout>(R.id.dockBody)
+        val btnAim = view.findViewById<TextView>(R.id.btnAim)
+        val btnClose = view.findViewById<TextView>(R.id.btnClose)
+        val btnMid = view.findViewById<TextView>(R.id.btnMid)
+        val btnFar = view.findViewById<TextView>(R.id.btnFar)
+        val btnRun = view.findViewById<TextView>(R.id.btnRun)
+        val btnCalibrate = view.findViewById<TextView>(R.id.btnCalibrate)
+
+        // Drag dock by handle; short tap collapses/expands
+        var initialX = 0
+        var initialY = 0
+        var touchStartX = 0f
+        var touchStartY = 0f
+        var isDragging = false
+
+        handle.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    initialX = params.x
+                    initialY = params.y
+                    touchStartX = event.rawX
+                    touchStartY = event.rawY
+                    isDragging = false
+                    true
+                }
+
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = (event.rawX - touchStartX).toInt()
+                    val dy = (event.rawY - touchStartY).toInt()
+                    if (abs(dx) > 10 || abs(dy) > 10) isDragging = true
+                    if (isDragging) {
+                        params.x = initialX + dx
+                        params.y = initialY + dy
+                        runCatching { windowManager.updateViewLayout(view, params) }
+                    }
+                    true
+                }
+
+                MotionEvent.ACTION_UP -> {
+                    if (isDragging) {
+                        prefs.dockPosX = params.x
+                        prefs.dockPosY = params.y
+                    } else {
+                        isCollapsed = !isCollapsed
+                        body.visibility = if (isCollapsed) View.GONE else View.VISIBLE
+                        handle.text = if (isCollapsed) "◎" else "☰"
+                    }
+                    true
+                }
+
+                else -> false
+            }
+        }
+
+        btnAim.setOnClickListener {
+            if (isAimArmed && recordingTarget == null) {
+                disarmAimMode()
+            } else {
+                recordingTarget = null
+                armAimMode()
+            }
+        }
+
+        val setupPresetButton: (TextView, ThrowPreset) -> Unit = { btn, preset ->
+            btn.setOnClickListener {
+                disarmAimMode()
+                triggerPresetQuickCatch(preset)
+            }
+            btn.setOnLongClickListener {
+                recordingTarget = preset
+                armAimMode()
+                Toast.makeText(
+                    context,
+                    "Flick once to save custom [${preset.displayName}] throw",
+                    Toast.LENGTH_SHORT
+                ).show()
+                true
+            }
+        }
+
+        setupPresetButton(btnClose, ThrowPreset.CLOSE)
+        setupPresetButton(btnMid, ThrowPreset.MID)
+        setupPresetButton(btnFar, ThrowPreset.FAR)
+
+        btnRun.setOnClickListener {
+            val (w, h) = getScreenSize()
+            engine.tapRunIcon(w, h)
+        }
+
+        btnCalibrate.setOnClickListener {
+            disarmAimMode()
+            showCalibration()
+        }
+    }
+
+    private fun armAimMode() {
+        if (!Settings.canDrawOverlays(context)) return
+        if (captureView != null) {
+            captureView?.recordingPreset = recordingTarget
+            captureView?.visibility = View.VISIBLE
+            isAimArmed = true
+            refreshDockVisuals()
+            return
+        }
+
+        val (screenW, screenH) = getScreenSize()
+        // Leave the top 13% open so the top-left Run icon and notification shade are ALWAYS tappable!
+        val topMargin = (screenH * 0.13f).toInt()
+        val captureH = screenH - topMargin
+
+        val view = ThrowCaptureView(
+            context = context,
+            screenWidth = screenW,
+            screenHeight = screenH,
+            onThrowCaptured = { path -> handleCapturedThrow(path) },
+            onCancelledTap = {
+                if (recordingTarget != null) {
+                    recordingTarget = null
+                    disarmAimMode()
+                }
+            }
+        ).apply {
+            recordingPreset = recordingTarget
+        }
+
+        val params = WindowManager.LayoutParams(
+            screenW,
+            captureH,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = 0
+            y = topMargin
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+
+        // Remove & re-add dock after captureView so the dock stays on top and clickable
+        windowManager.addView(view, params)
+        captureView = view
+        isAimArmed = true
+        bringDockToFront()
+        refreshDockVisuals()
+    }
+
+    private fun disarmAimMode() {
+        isAimArmed = false
+        recordingTarget = null
+        captureView?.let {
+            runCatching { windowManager.removeView(it) }
+        }
+        captureView = null
+        refreshDockVisuals()
+    }
+
+    private fun handleCapturedThrow(path: ThrowPath) {
+        val recPreset = recordingTarget
+        if (recPreset != null) {
+            prefs.setCustomPreset(recPreset, path)
+            recordingTarget = null
+            disarmAimMode()
+            Toast.makeText(context, "Saved custom [${recPreset.displayName}] preset!", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // Hide capture overlay BEFORE dispatching so it never intercepts the injected gesture
+        captureView?.visibility = View.GONE
+        val keepArmed = prefs.continuousAim
+        if (!keepArmed) {
+            disarmAimMode()
+        }
+
+        // Wait ~40ms for WindowManager to commit overlay visibility before injecting gesture
+        mainHandler.postDelayed({
+            val (w, h) = getScreenSize()
+            engine.executeQuickCatch(path, w, h) {
+                mainHandler.post {
+                    if (keepArmed && isAimArmed) {
+                        captureView?.visibility = View.VISIBLE
+                    }
+                }
+            }
+        }, 40L)
+    }
+
+    private fun triggerPresetQuickCatch(preset: ThrowPreset) {
+        val (w, h) = getScreenSize()
+        val path = prefs.getCustomPreset(preset)
+            ?: ThrowPath.generateCurveballPreset(
+                preset = preset,
+                startX = prefs.ballStartX,
+                startY = prefs.ballStartY,
+                clockwise = prefs.clockwiseSpin
+            )
+
+        mainHandler.postDelayed({
+            engine.executeQuickCatch(path, w, h) {}
+        }, 30L)
+    }
+
+    private fun showCalibration() {
+        if (!Settings.canDrawOverlays(context)) return
+        if (calibrationView != null) return
+
+        val (screenW, screenH) = getScreenSize()
+        val view = CalibrationOverlayView(
+            context = context,
+            prefs = prefs,
+            screenWidth = screenW,
+            screenHeight = screenH,
+            onSaved = {
+                hideCalibration()
+                Toast.makeText(context, "Calibration saved!", Toast.LENGTH_SHORT).show()
+            },
+            onCancel = { hideCalibration() }
+        )
+
+        val params = WindowManager.LayoutParams(
+            screenW,
+            screenH,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = 0
+            y = 0
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+
+        dockView?.visibility = View.GONE
+        windowManager.addView(view, params)
+        calibrationView = view
+    }
+
+    private fun hideCalibration() {
+        calibrationView?.let {
+            runCatching { windowManager.removeView(it) }
+        }
+        calibrationView = null
+        if (prefs.dockEnabled) {
+            dockView?.visibility = View.VISIBLE
+        }
+    }
+
+    private fun bringDockToFront() {
+        val dv = dockView ?: return
+        val dpParams = dockParams ?: return
+        runCatching {
+            windowManager.removeView(dv)
+            windowManager.addView(dv, dpParams)
+        }
+    }
+
+    private fun refreshDockVisuals() {
+        val dv = dockView ?: return
+        val btnAim = dv.findViewById<TextView>(R.id.btnAim)
+        val btnClose = dv.findViewById<TextView>(R.id.btnClose)
+        val btnMid = dv.findViewById<TextView>(R.id.btnMid)
+        val btnFar = dv.findViewById<TextView>(R.id.btnFar)
+
+        when {
+            recordingTarget != null -> {
+                btnAim.setBackgroundResource(R.drawable.bg_btn_amber)
+                btnAim.text = "REC"
+            }
+            isAimArmed -> {
+                btnAim.setBackgroundResource(R.drawable.bg_btn_active)
+                btnAim.text = "ON"
+            }
+            else -> {
+                btnAim.setBackgroundResource(R.drawable.bg_btn_accent)
+                btnAim.text = "AIM"
+            }
+        }
+
+        // Indicate custom recorded presets with a subtle dot
+        btnClose.text = if (prefs.hasCustomPreset(ThrowPreset.CLOSE)) "C•" else "C"
+        btnMid.text = if (prefs.hasCustomPreset(ThrowPreset.MID)) "M•" else "M"
+        btnFar.text = if (prefs.hasCustomPreset(ThrowPreset.FAR)) "F•" else "F"
+    }
+
+    private fun getScreenSize(): Pair<Int, Int> {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val bounds = windowManager.currentWindowMetrics.bounds
+            bounds.width() to bounds.height()
+        } else {
+            @Suppress("DEPRECATION")
+            val dm = DisplayMetrics()
+            @Suppress("DEPRECATION")
+            windowManager.defaultDisplay.getRealMetrics(dm)
+            dm.widthPixels to dm.heightPixels
+        }
+    }
+
+    private fun dp(value: Int): Int =
+        (value * context.resources.displayMetrics.density).toInt()
+}

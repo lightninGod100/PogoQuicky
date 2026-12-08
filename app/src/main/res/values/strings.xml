@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PogoQuicky</string>
+    <string name="accessibility_service_label">PogoQuicky Quick Catch</string>
+    <string name="accessibility_service_description">Replays simultaneous Ball-icon drag and throw gestures for one-handed Pokémon GO Quick Catch.</string>
+</resources>
