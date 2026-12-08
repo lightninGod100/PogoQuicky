@@ -23,6 +23,9 @@ class ThrowCaptureView(
     context: Context,
     private val screenWidth: Int,
     private val screenHeight: Int,
+    private val topOffsetPx: Int,
+    private val ballStartXRatio: Float,
+    private val ballStartYRatio: Float,
     private val onThrowCaptured: (ThrowPath) -> Unit,
     private val onCancelledTap: () -> Unit
 ) : View(context) {
@@ -75,6 +78,43 @@ class ThrowCaptureView(
         isFakeBoldText = true
     }
 
+    private val ringOuterPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 4.5f
+        color = Color.parseColor("#AAFFFFFF")
+    }
+
+    private val ringGreatPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 3.5f
+        color = Color.parseColor("#9910B981")
+    }
+
+    private val ringExcellentPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 3f
+        color = Color.parseColor("#BBF59E0B")
+    }
+
+    private val ringCrossPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 2.5f
+        color = Color.parseColor("#66FFFFFF")
+    }
+
+    private val startBallPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 3.5f
+        color = Color.parseColor("#7722D3EE")
+    }
+
+    private val hintTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#CCFFFFFF")
+        textSize = 24f
+        textAlign = Paint.Align.CENTER
+        isFakeBoldText = true
+    }
+
     private val drawPath = Path()
     private val samples = ArrayList<TouchSample>()
     private var totalDistancePx = 0f
@@ -113,7 +153,7 @@ class ThrowCaptureView(
 
         // Frosted pill banner at top of capture area
         val label = recordingPreset?.let {
-            "● REC ${it.displayName.uppercase()}  ·  Flick to save"
+            "● REC ${it.displayName.uppercase()}  ·  Aim at ring & flick"
         } ?: "● AIM READY  ·  Flick to Quick Catch"
 
         val textWidth = bannerTextPaint.measureText(label)
@@ -124,10 +164,58 @@ class ThrowCaptureView(
         canvas.drawRoundRect(pillRect, 31f, 31f, bannerStrokePaint)
         canvas.drawText(label, cx, pillTop + 42f, bannerTextPaint)
 
+        // Draw Pokémon catch-ring target guide (outer white, Great green, Excellent amber)
+        drawTargetRings(canvas)
+
         // Dual-layer glowing finger trail
         if (!drawPath.isEmpty) {
             canvas.drawPath(drawPath, trailGlowPaint)
             canvas.drawPath(drawPath, trailCorePaint)
+        }
+    }
+
+    private fun drawTargetRings(canvas: Canvas) {
+        val isRec = recordingPreset != null
+        val (targetYRatio, outerRadiusRatio) = when (recordingPreset) {
+            ThrowPreset.CLOSE -> 0.53f to 0.135f
+            ThrowPreset.MID -> 0.48f to 0.115f
+            ThrowPreset.FAR -> 0.42f to 0.095f
+            null -> 0.48f to 0.115f
+        }
+
+        val targetX = screenWidth * 0.50f
+        val targetY = screenHeight * targetYRatio - topOffsetPx
+        val outerR = screenWidth * outerRadiusRatio
+
+        // Slightly more prominent in REC mode so user can target accurately while recording
+        ringOuterPaint.alpha = if (isRec) 195 else 105
+        ringGreatPaint.alpha = if (isRec) 175 else 85
+        ringExcellentPaint.alpha = if (isRec) 210 else 95
+        ringCrossPaint.alpha = if (isRec) 120 else 60
+
+        // Outer white ring, Great (~55%) ring, Excellent (~28%) bullseye
+        canvas.drawCircle(targetX, targetY, outerR, ringOuterPaint)
+        canvas.drawCircle(targetX, targetY, outerR * 0.55f, ringGreatPaint)
+        canvas.drawCircle(targetX, targetY, outerR * 0.28f, ringExcellentPaint)
+
+        // Subtle center crosshair ticks
+        canvas.drawLine(targetX - 18f, targetY, targetX + 18f, targetY, ringCrossPaint)
+        canvas.drawLine(targetX, targetY - 18f, targetX, targetY + 18f, ringCrossPaint)
+
+        if (isRec) {
+            hintTextPaint.color = Color.parseColor("#DDFFFFFF")
+            canvas.drawText("TARGET", targetX, targetY - outerR - 14f, hintTextPaint)
+        }
+
+        // Subtle Poké Ball start-position ring so user knows where to place their thumb
+        val startX = screenWidth * ballStartXRatio
+        val startY = screenHeight * ballStartYRatio - topOffsetPx
+        val startR = screenWidth * 0.085f
+        startBallPaint.color = if (isRec) Color.parseColor("#99F59E0B") else Color.parseColor("#6622D3EE")
+        canvas.drawCircle(startX, startY, startR, startBallPaint)
+        if (isRec) {
+            hintTextPaint.color = Color.parseColor("#DDF59E0B")
+            canvas.drawText("START HERE", startX, startY + startR + 30f, hintTextPaint)
         }
     }
 

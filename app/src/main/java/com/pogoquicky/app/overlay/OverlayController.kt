@@ -247,6 +247,9 @@ class OverlayController(
             context = context,
             screenWidth = screenW,
             screenHeight = screenH,
+            topOffsetPx = topMargin,
+            ballStartXRatio = prefs.ballStartX,
+            ballStartYRatio = prefs.ballStartY,
             onThrowCaptured = { path -> handleCapturedThrow(path) },
             onCancelledTap = {
                 if (recordingTarget != null) {
