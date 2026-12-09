@@ -1,11 +1,11 @@
-package com.kakshulabs.pogoquicky.gesture
+package com.pogoquicky.app.gesture
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.graphics.Path
 import android.os.Handler
 import android.os.Looper
-import com.kakshulabs.pogoquicky.data.QuickyPrefs
+import com.pogoquicky.app.data.QuickyPrefs
 import kotlin.random.Random
 
 /**

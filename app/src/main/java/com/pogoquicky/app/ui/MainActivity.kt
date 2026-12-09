@@ -1,4 +1,4 @@
-package com.kakshulabs.pogoquicky.ui
+package com.pogoquicky.app.ui
 
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
@@ -27,17 +27,17 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.widget.NestedScrollView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.kakshulabs.pogoquicky.R
-import com.kakshulabs.pogoquicky.data.QuickyPrefs
-import com.kakshulabs.pogoquicky.gesture.ThrowPreset
-import com.kakshulabs.pogoquicky.service.QuickCatchAccessibilityService
-import com.kakshulabs.pogoquicky.ui.kit.Haptics
-import com.kakshulabs.pogoquicky.ui.kit.Motion
-import com.kakshulabs.pogoquicky.ui.kit.PqRow
-import com.kakshulabs.pogoquicky.ui.kit.SegmentedControl
-import com.kakshulabs.pogoquicky.ui.kit.attachPressScale
-import com.kakshulabs.pogoquicky.ui.kit.shakeHorizontal
-import com.kakshulabs.pogoquicky.ui.kit.slideNumericText
+import com.pogoquicky.app.R
+import com.pogoquicky.app.data.QuickyPrefs
+import com.pogoquicky.app.gesture.ThrowPreset
+import com.pogoquicky.app.service.QuickCatchAccessibilityService
+import com.pogoquicky.app.ui.kit.Haptics
+import com.pogoquicky.app.ui.kit.Motion
+import com.pogoquicky.app.ui.kit.PqRow
+import com.pogoquicky.app.ui.kit.SegmentedControl
+import com.pogoquicky.app.ui.kit.attachPressScale
+import com.pogoquicky.app.ui.kit.shakeHorizontal
+import com.pogoquicky.app.ui.kit.slideNumericText
 
 class MainActivity : AppCompatActivity() {
 
@@ -70,6 +70,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var ivSideloadChevron: ImageView
     private lateinit var sideloadStepsBody: LinearLayout
     private lateinit var btnAppInfo: LinearLayout
+    private lateinit var tvPermissionTrustNote: TextView
 
     private lateinit var stepperContainer: LinearLayout
     private lateinit var btnPresetMinus: View
@@ -202,6 +203,7 @@ class MainActivity : AppCompatActivity() {
         ivSideloadChevron = findViewById(R.id.ivSideloadChevron)
         sideloadStepsBody = findViewById(R.id.sideloadStepsBody)
         btnAppInfo = findViewById(R.id.btnAppInfo)
+        tvPermissionTrustNote = findViewById(R.id.tvPermissionTrustNote)
 
         stepperContainer = findViewById(R.id.stepperContainer)
         btnPresetMinus = findViewById(R.id.btnPresetMinus)
@@ -263,7 +265,7 @@ class MainActivity : AppCompatActivity() {
         val versionName = runCatching {
             packageManager.getPackageInfo(packageName, 0).versionName
         }.getOrNull() ?: "1.3.0"
-        tvFooterVersion.text = "v$versionName · kakshulabs.com"
+        tvFooterVersion.text = "v$versionName · 100% Offline"
     }
 
     private fun bindListeners() {
@@ -464,6 +466,7 @@ class MainActivity : AppCompatActivity() {
         accessibilityGrantedTrail.visibility = if (serviceRunning) View.VISIBLE else View.GONE
 
         layoutSideloadTip.visibility = if (serviceRunning) View.GONE else View.VISIBLE
+        tvPermissionTrustNote.visibility = if (allReady) View.GONE else View.VISIBLE
 
         // Stepper & switches
         tvPresetCount.text = prefs.presetCount.toString()

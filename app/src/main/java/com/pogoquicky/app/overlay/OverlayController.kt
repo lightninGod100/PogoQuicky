@@ -1,4 +1,4 @@
-package com.kakshulabs.pogoquicky.overlay
+package com.pogoquicky.app.overlay
 
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
@@ -23,14 +23,14 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import com.kakshulabs.pogoquicky.R
-import com.kakshulabs.pogoquicky.data.QuickyPrefs
-import com.kakshulabs.pogoquicky.gesture.QuickCatchEngine
-import com.kakshulabs.pogoquicky.gesture.ThrowPath
-import com.kakshulabs.pogoquicky.gesture.ThrowPreset
-import com.kakshulabs.pogoquicky.ui.kit.Haptics
-import com.kakshulabs.pogoquicky.ui.kit.Motion
-import com.kakshulabs.pogoquicky.ui.kit.attachPressScale
+import com.pogoquicky.app.R
+import com.pogoquicky.app.data.QuickyPrefs
+import com.pogoquicky.app.gesture.QuickCatchEngine
+import com.pogoquicky.app.gesture.ThrowPath
+import com.pogoquicky.app.gesture.ThrowPreset
+import com.pogoquicky.app.ui.kit.Haptics
+import com.pogoquicky.app.ui.kit.Motion
+import com.pogoquicky.app.ui.kit.attachPressScale
 import kotlin.math.abs
 
 class OverlayController(

@@ -1,4 +1,4 @@
-package com.kakshulabs.pogoquicky.gesture
+package com.pogoquicky.app.gesture
 
 import org.json.JSONArray
 import org.json.JSONObject

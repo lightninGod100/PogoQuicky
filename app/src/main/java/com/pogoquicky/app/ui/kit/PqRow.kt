@@ -1,4 +1,4 @@
-package com.kakshulabs.pogoquicky.ui.kit
+package com.pogoquicky.app.ui.kit
 
 import android.content.Context
 import android.content.res.ColorStateList
@@ -15,7 +15,7 @@ import android.widget.TextView
 import androidx.annotation.ColorRes
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
-import com.kakshulabs.pogoquicky.R
+import com.pogoquicky.app.R
 
 class PqRow @JvmOverloads constructor(
     context: Context,

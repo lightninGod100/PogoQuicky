@@ -1,4 +1,4 @@
-package com.kakshulabs.pogoquicky.ui.kit
+package com.pogoquicky.app.ui.kit
 
 import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
@@ -14,7 +14,7 @@ import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.widget.TextViewCompat
-import com.kakshulabs.pogoquicky.R
+import com.pogoquicky.app.R
 
 class SegmentedControl @JvmOverloads constructor(
     context: Context,

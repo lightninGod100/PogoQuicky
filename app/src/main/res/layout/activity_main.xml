@@ -114,7 +114,7 @@
                         android:layout_height="wrap_content"
                         android:padding="6dp">
 
-                        <com.kakshulabs.pogoquicky.ui.kit.SegmentedControl
+                        <com.pogoquicky.app.ui.kit.SegmentedControl
                             android:id="@+id/themeSegment"
                             android:layout_width="match_parent"
                             android:layout_height="34dp" />
@@ -228,7 +228,7 @@
                         android:orientation="vertical"
                         android:showDividers="middle">
 
-                        <com.kakshulabs.pogoquicky.ui.kit.PqRow
+                        <com.pogoquicky.app.ui.kit.PqRow
                             android:id="@+id/rowOverlay"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -266,9 +266,9 @@
                                     android:src="@drawable/ic_chevron_right"
                                     app:tint="@color/text_tertiary" />
                             </LinearLayout>
-                        </com.kakshulabs.pogoquicky.ui.kit.PqRow>
+                        </com.pogoquicky.app.ui.kit.PqRow>
 
-                        <com.kakshulabs.pogoquicky.ui.kit.PqRow
+                        <com.pogoquicky.app.ui.kit.PqRow
                             android:id="@+id/rowAccessibility"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -306,7 +306,7 @@
                                     android:src="@drawable/ic_chevron_right"
                                     app:tint="@color/text_tertiary" />
                             </LinearLayout>
-                        </com.kakshulabs.pogoquicky.ui.kit.PqRow>
+                        </com.pogoquicky.app.ui.kit.PqRow>
 
                         <!-- Collapsible Android 13-15 Sideload Help (integrated fill block) -->
                         <LinearLayout
@@ -466,6 +466,19 @@
                                 </LinearLayout>
                             </LinearLayout>
                         </LinearLayout>
+
+                        <!-- Offline Privacy & Permission Reassurance (auto-hides once ready) -->
+                        <TextView
+                            android:id="@+id/tvPermissionTrustNote"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="12dp"
+                            android:paddingTop="8dp"
+                            android:paddingEnd="12dp"
+                            android:paddingBottom="8dp"
+                            android:text="100% offline — no internet permission. Android shows standard security warnings for Overlay &amp; Accessibility; no data ever leaves your phone."
+                            android:textAppearance="@style/TextAppearance.PQ.Caption"
+                            android:textColor="@color/text_tertiary" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
@@ -498,7 +511,7 @@
                         android:orientation="vertical"
                         android:showDividers="middle">
 
-                        <com.kakshulabs.pogoquicky.ui.kit.PqRow
+                        <com.pogoquicky.app.ui.kit.PqRow
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:clickable="false"
@@ -558,9 +571,9 @@
                                         app:tint="@color/text_primary" />
                                 </FrameLayout>
                             </LinearLayout>
-                        </com.kakshulabs.pogoquicky.ui.kit.PqRow>
+                        </com.pogoquicky.app.ui.kit.PqRow>
 
-                        <com.kakshulabs.pogoquicky.ui.kit.PqRow
+                        <com.pogoquicky.app.ui.kit.PqRow
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             app:pqIcon="@drawable/ic_target"
@@ -572,7 +585,7 @@
                                 style="@style/Widget.PQ.Switch"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content" />
-                        </com.kakshulabs.pogoquicky.ui.kit.PqRow>
+                        </com.pogoquicky.app.ui.kit.PqRow>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
@@ -605,7 +618,7 @@
                         android:orientation="vertical"
                         android:showDividers="middle">
 
-                        <com.kakshulabs.pogoquicky.ui.kit.PqRow
+                        <com.pogoquicky.app.ui.kit.PqRow
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             app:pqIcon="@drawable/ic_repeat"
@@ -617,9 +630,9 @@
                                 style="@style/Widget.PQ.Switch"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content" />
-                        </com.kakshulabs.pogoquicky.ui.kit.PqRow>
+                        </com.pogoquicky.app.ui.kit.PqRow>
 
-                        <com.kakshulabs.pogoquicky.ui.kit.PqRow
+                        <com.pogoquicky.app.ui.kit.PqRow
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             app:pqIcon="@drawable/ic_rotate_cw"
@@ -631,9 +644,9 @@
                                 style="@style/Widget.PQ.Switch"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content" />
-                        </com.kakshulabs.pogoquicky.ui.kit.PqRow>
+                        </com.pogoquicky.app.ui.kit.PqRow>
 
-                        <com.kakshulabs.pogoquicky.ui.kit.PqRow
+                        <com.pogoquicky.app.ui.kit.PqRow
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             app:pqIcon="@drawable/ic_fingerprint"
@@ -645,7 +658,7 @@
                                 style="@style/Widget.PQ.Switch"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content" />
-                        </com.kakshulabs.pogoquicky.ui.kit.PqRow>
+                        </com.pogoquicky.app.ui.kit.PqRow>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
@@ -678,7 +691,7 @@
                         android:orientation="vertical"
                         android:showDividers="middle">
 
-                        <com.kakshulabs.pogoquicky.ui.kit.PqRow
+                        <com.pogoquicky.app.ui.kit.PqRow
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             app:pqIcon="@drawable/ic_tray"
@@ -690,9 +703,9 @@
                                 style="@style/Widget.PQ.Switch"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content" />
-                        </com.kakshulabs.pogoquicky.ui.kit.PqRow>
+                        </com.pogoquicky.app.ui.kit.PqRow>
 
-                        <com.kakshulabs.pogoquicky.ui.kit.PqRow
+                        <com.pogoquicky.app.ui.kit.PqRow
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             app:pqIcon="@drawable/ic_run"
@@ -704,7 +717,7 @@
                                 style="@style/Widget.PQ.Switch"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content" />
-                        </com.kakshulabs.pogoquicky.ui.kit.PqRow>
+                        </com.pogoquicky.app.ui.kit.PqRow>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
@@ -735,7 +748,7 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical">
 
-                        <com.kakshulabs.pogoquicky.ui.kit.PqRow
+                        <com.pogoquicky.app.ui.kit.PqRow
                             android:id="@+id/rowGuideToggle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -749,7 +762,7 @@
                                 android:contentDescription="@null"
                                 android:src="@drawable/ic_chevron_down"
                                 app:tint="@color/text_tertiary" />
-                        </com.kakshulabs.pogoquicky.ui.kit.PqRow>
+                        </com.pogoquicky.app.ui.kit.PqRow>
 
                         <LinearLayout
                             android:id="@+id/guideBody"
@@ -995,7 +1008,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 
-                    <com.kakshulabs.pogoquicky.ui.kit.PqRow
+                    <com.pogoquicky.app.ui.kit.PqRow
                         android:id="@+id/btnResetCalibration"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -1017,7 +1030,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Crafted by Kakshu Labs"
+                    android:text="PogoQuicky · Open Source"
                     android:textAppearance="@style/TextAppearance.PQ.Caption"
                     android:textColor="@color/text_tertiary" />
 
@@ -1027,7 +1040,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:alpha="0.7"
-                    android:text="v1.3.0 · kakshulabs.com"
+                    android:text="v1.3.0 · 100% Offline"
                     android:textAppearance="@style/TextAppearance.PQ.Mono"
                     android:textColor="@color/text_tertiary" />
             </LinearLayout>

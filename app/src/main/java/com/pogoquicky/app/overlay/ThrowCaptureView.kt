@@ -1,4 +1,4 @@
-package com.kakshulabs.pogoquicky.overlay
+package com.pogoquicky.app.overlay
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -10,9 +10,9 @@ import android.graphics.RectF
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
-import com.kakshulabs.pogoquicky.gesture.ThrowPath
-import com.kakshulabs.pogoquicky.gesture.ThrowPreset
-import com.kakshulabs.pogoquicky.gesture.TouchSample
+import com.pogoquicky.app.gesture.ThrowPath
+import com.pogoquicky.app.gesture.ThrowPreset
+import com.pogoquicky.app.gesture.TouchSample
 import kotlin.math.hypot
 
 /**

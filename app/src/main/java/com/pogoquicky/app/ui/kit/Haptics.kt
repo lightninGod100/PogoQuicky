@@ -1,4 +1,4 @@
-package com.kakshulabs.pogoquicky.ui.kit
+package com.pogoquicky.app.ui.kit
 
 import android.os.Build
 import android.view.HapticFeedbackConstants

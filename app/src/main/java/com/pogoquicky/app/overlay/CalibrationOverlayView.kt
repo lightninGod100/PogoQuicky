@@ -1,4 +1,4 @@
-package com.kakshulabs.pogoquicky.overlay
+package com.pogoquicky.app.overlay
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -8,7 +8,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.view.MotionEvent
 import android.view.View
-import com.kakshulabs.pogoquicky.data.QuickyPrefs
+import com.pogoquicky.app.data.QuickyPrefs
 import kotlin.math.hypot
 
 /**

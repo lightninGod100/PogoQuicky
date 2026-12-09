@@ -1,9 +1,9 @@
-package com.kakshulabs.pogoquicky.data
+package com.pogoquicky.app.data
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.kakshulabs.pogoquicky.gesture.ThrowPath
-import com.kakshulabs.pogoquicky.gesture.ThrowPreset
+import com.pogoquicky.app.gesture.ThrowPath
+import com.pogoquicky.app.gesture.ThrowPreset
 
 class QuickyPrefs(context: Context) {
 
