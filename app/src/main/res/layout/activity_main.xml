@@ -889,7 +889,7 @@
                                 </LinearLayout>
                             </LinearLayout>
 
-                            <!-- Keycap 4: Gear -->
+                            <!-- Keycap 4: Wrench (Calibrate) -->
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
@@ -906,11 +906,11 @@
                                     android:background="@drawable/bg_keycap">
 
                                     <ImageView
-                                        android:layout_width="15dp"
-                                        android:layout_height="15dp"
+                                        android:layout_width="14dp"
+                                        android:layout_height="14dp"
                                         android:layout_gravity="center"
                                         android:contentDescription="@null"
-                                        android:src="@drawable/ic_calibrate"
+                                        android:src="@drawable/ic_wrench"
                                         app:tint="@color/text_primary" />
                                 </FrameLayout>
 
@@ -931,7 +931,54 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="1dp"
-                                        android:text="Line up the crosshairs over Pokémon GO."
+                                        android:text="Line up the 3 crosshairs over Pokémon GO."
+                                        android:textAppearance="@style/TextAppearance.PQ.Caption" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <!-- Keycap 5: Gear (App Settings) -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingStart="14dp"
+                                android:paddingTop="7dp"
+                                android:paddingEnd="14dp"
+                                android:paddingBottom="7dp">
+
+                                <FrameLayout
+                                    android:layout_width="36dp"
+                                    android:layout_height="26dp"
+                                    android:background="@drawable/bg_keycap">
+
+                                    <ImageView
+                                        android:layout_width="14dp"
+                                        android:layout_height="14dp"
+                                        android:layout_gravity="center"
+                                        android:contentDescription="@null"
+                                        android:src="@drawable/ic_calibrate"
+                                        app:tint="@color/text_primary" />
+                                </FrameLayout>
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="12dp"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Settings"
+                                        android:textAppearance="@style/TextAppearance.PQ.BodyStrong" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="1dp"
+                                        android:text="Open PogoQuicky controls, theme &amp; permissions."
                                         android:textAppearance="@style/TextAppearance.PQ.Caption" />
                                 </LinearLayout>
                             </LinearLayout>

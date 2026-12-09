@@ -155,7 +155,7 @@
                 tools:ignore="SpUsage" />
         </LinearLayout>
 
-        <!-- Calibrate Ghost Key -->
+        <!-- Calibrate Ghost Key (Wrench) -->
         <FrameLayout
             android:id="@+id/btnCalibrate"
             android:layout_width="44dp"
@@ -166,10 +166,29 @@
             android:focusable="true">
 
             <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
+                android:layout_width="15dp"
+                android:layout_height="15dp"
                 android:layout_gravity="center"
                 android:contentDescription="Calibrate"
+                android:src="@drawable/ic_wrench"
+                android:tint="@color/dock_text_secondary" />
+        </FrameLayout>
+
+        <!-- Open App Settings Ghost Key (Gear) -->
+        <FrameLayout
+            android:id="@+id/btnSettings"
+            android:layout_width="44dp"
+            android:layout_height="28dp"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/ripple_dock_ghost"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:layout_gravity="center"
+                android:contentDescription="Open PogoQuicky"
                 android:src="@drawable/ic_calibrate"
                 android:tint="@color/dock_text_secondary" />
         </FrameLayout>

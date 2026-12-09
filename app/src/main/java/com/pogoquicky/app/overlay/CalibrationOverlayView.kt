@@ -12,10 +12,9 @@ import com.pogoquicky.app.data.QuickyPrefs
 import kotlin.math.hypot
 
 /**
- * Full-screen visual calibration overlay with 4 draggable precision reticles:
+ * Full-screen visual calibration overlay with 3 draggable precision reticles:
  *  - BALL ICON (bottom-right ball tray button)
  *  - POKE BALL (bottom-center Poké Ball resting spot for presets)
- *  - DISMISS   (empty spot tapped after throw to close the ball tray)
  *  - RUN ICON  (top-left walk/run icon)
  */
 class CalibrationOverlayView(
@@ -36,10 +35,9 @@ class CalibrationOverlayView(
     )
 
     private val targets = listOf(
-        TargetPoint("ball_icon", "BALL ICON", Color.parseColor("#F43F5E"), prefs.ballIconX * screenWidth, prefs.ballIconY * screenHeight),
-        TargetPoint("ball_start", "POKE BALL", Color.parseColor("#10B981"), prefs.ballStartX * screenWidth, prefs.ballStartY * screenHeight),
-        TargetPoint("dismiss", "DISMISS", Color.parseColor("#F59E0B"), prefs.dismissX * screenWidth, prefs.dismissY * screenHeight),
-        TargetPoint("run_icon", "RUN ICON", Color.parseColor("#22D3EE"), prefs.runIconX * screenWidth, prefs.runIconY * screenHeight)
+        TargetPoint("ball_icon", "BALL ICON", Color.parseColor("#EF4444"), prefs.ballIconX * screenWidth, prefs.ballIconY * screenHeight),
+        TargetPoint("ball_start", "POKE BALL", Color.parseColor("#22C55E"), prefs.ballStartX * screenWidth, prefs.ballStartY * screenHeight),
+        TargetPoint("run_icon", "RUN ICON", Color.parseColor("#FAFAFA"), prefs.runIconX * screenWidth, prefs.runIconY * screenHeight)
     )
 
     private var activeTarget: TargetPoint? = null
@@ -48,15 +46,15 @@ class CalibrationOverlayView(
     private val locOnScreen = IntArray(2)
 
     private val scrimPaint = Paint().apply {
-        color = Color.parseColor("#7A080C14")
+        color = Color.parseColor("#88000000")
     }
     private val panelBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#E6111827")
+        color = Color.parseColor("#EB0F0F0F")
     }
     private val panelStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 2.5f
-        color = Color.parseColor("#384C6E")
+        strokeWidth = 2f
+        color = Color.parseColor("#2E2E2E")
     }
     private val circleFillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val circleStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -103,15 +101,15 @@ class CalibrationOverlayView(
         cancelRect.set(cardLeft + 24f, btnTop, cardLeft + 24f + btnW, btnTop + btnH)
         saveRect.set(cancelRect.right + 24f, btnTop, cancelRect.right + 24f + btnW, btnTop + btnH)
 
-        btnBgPaint.color = Color.parseColor("#1B263B")
+        btnBgPaint.color = Color.parseColor("#242424")
         canvas.drawRoundRect(cancelRect, 20f, 20f, btnBgPaint)
-        btnBgPaint.color = Color.parseColor("#22D3EE")
+        btnBgPaint.color = Color.parseColor("#FAFAFA")
         canvas.drawRoundRect(saveRect, 20f, 20f, btnBgPaint)
 
         textPaint.textSize = 32f
-        textPaint.color = Color.parseColor("#F8FAFC")
+        textPaint.color = Color.parseColor("#FAFAFA")
         canvas.drawText("Cancel", cancelRect.centerX(), cancelRect.centerY() + 11f, textPaint)
-        textPaint.color = Color.parseColor("#080C14")
+        textPaint.color = Color.parseColor("#0A0A0A")
         canvas.drawText("Save", saveRect.centerX(), saveRect.centerY() + 11f, textPaint)
 
         // Draw each draggable precision reticle
@@ -194,15 +192,12 @@ class CalibrationOverlayView(
     private fun saveAndFinish() {
         val ballIcon = targets.first { it.id == "ball_icon" }
         val ballStart = targets.first { it.id == "ball_start" }
-        val dismiss = targets.first { it.id == "dismiss" }
         val runIcon = targets.first { it.id == "run_icon" }
 
         prefs.ballIconX = ballIcon.rawX / screenWidth
         prefs.ballIconY = ballIcon.rawY / screenHeight
         prefs.ballStartX = ballStart.rawX / screenWidth
         prefs.ballStartY = ballStart.rawY / screenHeight
-        prefs.dismissX = dismiss.rawX / screenWidth
-        prefs.dismissY = dismiss.rawY / screenHeight
         prefs.runIconX = runIcon.rawX / screenWidth
         prefs.runIconY = runIcon.rawY / screenHeight
         onSaved()

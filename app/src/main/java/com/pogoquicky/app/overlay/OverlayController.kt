@@ -4,6 +4,7 @@ import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.PixelFormat
@@ -134,10 +135,12 @@ class OverlayController(
         val btnAim = view.findViewById<FrameLayout>(R.id.btnAim)
         val btnRun = view.findViewById<LinearLayout>(R.id.btnRun)
         val btnCalibrate = view.findViewById<FrameLayout>(R.id.btnCalibrate)
+        val btnSettings = view.findViewById<FrameLayout>(R.id.btnSettings)
 
         btnAim.attachPressScale(0.92f)
         btnRun.attachPressScale(0.92f)
         btnCalibrate.attachPressScale(0.92f)
+        btnSettings.attachPressScale(0.92f)
 
         // Drag dock by handle with smooth edge-snap; short tap collapses/expands
         var initialX = 0
@@ -207,6 +210,15 @@ class OverlayController(
             Haptics.keyTap(v)
             disarmAimMode()
             showCalibration()
+        }
+
+        btnSettings.setOnClickListener { v ->
+            Haptics.keyTap(v)
+            disarmAimMode()
+            val intent = Intent(context, com.pogoquicky.app.ui.MainActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            }
+            runCatching { context.startActivity(intent) }
         }
     }
 
