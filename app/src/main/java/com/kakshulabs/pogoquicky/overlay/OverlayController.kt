@@ -323,9 +323,8 @@ class OverlayController(
                 setTextSize(TypedValue.COMPLEX_UNIT_DIP, textSizeDp)
                 attachPressScale(0.92f)
                 setOnClickListener { v ->
-                    Haptics.keyTap(v)
                     disarmAimMode()
-                    triggerPresetQuickCatch(preset)
+                    triggerPresetQuickCatch(v, preset)
                 }
                 setOnLongClickListener { v ->
                     Haptics.longPress(v)
@@ -471,17 +470,20 @@ class OverlayController(
         }, 40L)
     }
 
-    private fun triggerPresetQuickCatch(preset: ThrowPreset) {
-        val (w, h) = getScreenSize()
+    private fun triggerPresetQuickCatch(view: View, preset: ThrowPreset) {
         val path = prefs.getCustomPreset(preset)
-            ?: ThrowPath.generateCurveballPreset(
-                preset = preset,
-                startX = prefs.ballStartX,
-                startY = prefs.ballStartY,
-                clockwise = prefs.clockwiseSpin,
-                totalSlots = prefs.presetCount
-            )
+        if (path == null) {
+            Haptics.reject(view)
+            Toast.makeText(
+                context,
+                "Preset ${preset.shortLabel} not set — long-press ${preset.shortLabel} to record",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
 
+        Haptics.keyTap(view)
+        val (w, h) = getScreenSize()
         mainHandler.postDelayed({
             engine.executeQuickCatch(path, w, h) {}
         }, 30L)
@@ -592,14 +594,17 @@ class OverlayController(
                     recordingTarget == preset -> {
                         child.setBackgroundResource(R.drawable.bg_dock_key_rec)
                         child.setTextColor(dangerColor)
+                        child.alpha = 1f
                     }
                     prefs.hasCustomPreset(preset) -> {
                         child.setBackgroundResource(R.drawable.bg_dock_key_custom)
                         child.setTextColor(dockText)
+                        child.alpha = 1f
                     }
                     else -> {
                         child.setBackgroundResource(R.drawable.ripple_dock_key)
                         child.setTextColor(dockText)
+                        child.alpha = 0.55f
                     }
                 }
             }

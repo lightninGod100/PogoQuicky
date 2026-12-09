@@ -832,7 +832,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="1dp"
-                                        android:text="One-tap curveballs. Long-press a number to record your own."
+                                        android:text="Long-press a number to record a throw, then tap to replay."
                                         android:textAppearance="@style/TextAppearance.PQ.Caption" />
                                 </LinearLayout>
                             </LinearLayout>
