@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Inset-Grouped Surface Card -->
+    <style name="Widget.PQ.Group" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="cardCornerRadius">@dimen/r_card</item>
+        <item name="cardElevation">@dimen/group_elevation</item>
+        <item name="strokeColor">@color/hairline</item>
+        <item name="strokeWidth">@dimen/card_stroke</item>
+        <item name="cardPreventCornerOverlap">false</item>
+        <item name="cardUseCompatPadding">false</item>
+        <item name="android:outlineSpotShadowColor">@color/shadow_spot</item>
+        <item name="android:outlineAmbientShadowColor">@color/shadow_ambient</item>
+    </style>
+
+    <style name="Widget.PQ.Group.Hero" parent="Widget.PQ.Group">
+        <item name="cardCornerRadius">@dimen/r_hero</item>
+        <item name="cardElevation">@dimen/hero_elevation</item>
+    </style>
+
+    <!-- Primary Full-Width CTA -->
+    <style name="Widget.PQ.Button.Primary" parent="Widget.Material3.Button.UnelevatedButton">
+        <item name="android:minHeight">42dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="cornerRadius">@dimen/r_btn</item>
+        <item name="backgroundTint">@color/primary</item>
+        <item name="android:textColor">@color/on_primary</item>
+        <item name="android:textAppearance">@style/TextAppearance.PQ.Button</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">8dp</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconTint">@color/on_primary</item>
+        <item name="rippleColor">@color/ripple</item>
+    </style>
+
+    <!-- Compact Permission Pill Button -->
+    <style name="Widget.PQ.Button.Pill" parent="Widget.Material3.Button.UnelevatedButton">
+        <item name="android:minHeight">32dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="cornerRadius">999dp</item>
+        <item name="backgroundTint">@color/primary</item>
+        <item name="android:textColor">@color/on_primary</item>
+        <item name="android:textAppearance">@style/TextAppearance.PQ.Subhead</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="rippleColor">@color/ripple</item>
+    </style>
+
+    <!-- Clean Monochrome SwitchCompat (No M3 thumb-size jump) -->
+    <style name="Widget.PQ.Switch" parent="Widget.AppCompat.CompoundButton.Switch">
+        <item name="android:background">@null</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="switchMinWidth">48dp</item>
+        <item name="android:thumb">@drawable/switch_thumb_sel</item>
+        <item name="track">@drawable/switch_track_sel</item>
+        <item name="thumbTint">@null</item>
+        <item name="trackTint">@null</item>
+        <item name="showText">false</item>
+    </style>
+
+    <!-- Hero Meta Chip -->
+    <style name="Widget.PQ.Chip.Meta" parent="Widget.AppCompat.TextView">
+        <item name="android:background">@drawable/bg_meta_chip</item>
+        <item name="android:paddingStart">7dp</item>
+        <item name="android:paddingEnd">7dp</item>
+        <item name="android:minHeight">20dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAppearance">@style/TextAppearance.PQ.Mono</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <!-- Guide Mini Keycap -->
+    <style name="Widget.PQ.Keycap" parent="Widget.AppCompat.TextView">
+        <item name="android:background">@drawable/bg_keycap</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAppearance">@style/TextAppearance.PQ.Mono</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- Dock Preset Key (text size set in dp in code so font-scale cannot break 44dp keys) -->
+    <style name="Widget.PQ.DockKey" parent="Widget.AppCompat.TextView">
+        <item name="android:background">@drawable/ripple_dock_key</item>
+        <item name="android:gravity">center</item>
+        <item name="android:fontFamily">@font/jetbrainsmono_semibold</item>
+        <item name="fontFamily">@font/jetbrainsmono_semibold</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textColor">@color/dock_text</item>
+    </style>
+</resources>

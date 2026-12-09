@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Elevation & Hairline (Dark Mode: zero shadow, crisp hairline) -->
+    <dimen name="group_elevation">0dp</dimen>
+    <dimen name="hero_elevation">0dp</dimen>
+    <dimen name="segment_thumb_elevation">0dp</dimen>
+    <dimen name="card_stroke">1dp</dimen>
+    <dimen name="status_pill_stroke">0.75dp</dimen>
+</resources>

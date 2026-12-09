@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.kakshulabs.pogoquicky"
+    namespace = "com.pogoquicky.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.kakshulabs.pogoquicky"
+        applicationId = "com.pogoquicky.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 4

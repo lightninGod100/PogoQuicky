@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Elevation & Hairline (Light Mode: soft elevation + hairline) -->
+    <dimen name="group_elevation">1.5dp</dimen>
+    <dimen name="hero_elevation">6dp</dimen>
+    <dimen name="segment_thumb_elevation">1dp</dimen>
+    <dimen name="card_stroke">0.75dp</dimen>
+    <dimen name="status_pill_stroke">0dp</dimen>
+
+    <!-- Spacing (Dense ~70% Scroll Grid) -->
+    <dimen name="screen_gutter">16dp</dimen>
+    <dimen name="section_gap">11dp</dimen>
+    <dimen name="section_title_bottom">4dp</dimen>
+    <dimen name="section_title_inset">12dp</dimen>
+    <dimen name="row_pad_h">12dp</dimen>
+    <dimen name="row_pad_v">5dp</dimen>
+    <dimen name="row_min_height">42dp</dimen>
+    <dimen name="row_min_height_single">38dp</dimen>
+    <dimen name="icon_tile_size">26dp</dimen>
+    <dimen name="separator_inset">48dp</dimen>
+
+    <!-- Radii Hierarchy (Concentric) -->
+    <dimen name="r_xs">6dp</dimen>
+    <dimen name="r_sm">7dp</dimen>
+    <dimen name="r_tile">8dp</dimen>
+    <dimen name="r_md">10dp</dimen>
+    <dimen name="r_key">14dp</dimen>
+    <dimen name="r_btn">14dp</dimen>
+    <dimen name="r_dock">20dp</dimen>
+    <dimen name="r_card">18dp</dimen>
+    <dimen name="r_dialog">22dp</dimen>
+    <dimen name="r_hero">22dp</dimen>
+</resources>

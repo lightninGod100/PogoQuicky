@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer crisp dark ring around the Pokéball -->
+    <path
+        android:fillColor="#171717"
+        android:pathData="M54,23 A31,31 0 1,1 53.99,23 Z" />
+    <!-- Top blue hemisphere -->
+    <path
+        android:fillColor="#2563EB"
+        android:pathData="M26,54 A28,28 0 0,1 82,54 Z" />
+    <!-- Bottom pure white hemisphere -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M82,54 A28,28 0 0,1 26,54 Z" />
+    <!-- Center band -->
+    <path
+        android:fillColor="#171717"
+        android:pathData="M24,50.5 H84 V57.5 H24 Z" />
+    <!-- Center button outer ring -->
+    <path
+        android:fillColor="#171717"
+        android:pathData="M54,43 A11,11 0 1,1 53.99,43 Z" />
+    <!-- Center button inner white -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,47 A7,7 0 1,1 53.99,47 Z" />
+</vector>

@@ -1,10 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.PogoQuicky" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/accent_primary</item>
-        <item name="colorSecondary">@color/accent_red</item>
-        <item name="android:windowBackground">@color/bg_screen</item>
+        <!-- Strict Achromatic Material 3 Override (Eliminates M3 purple/lavender leakage) -->
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+        <item name="colorPrimaryContainer">@color/fill</item>
+        <item name="colorOnPrimaryContainer">@color/text_primary</item>
+
+        <item name="colorSecondary">@color/text_secondary</item>
+        <item name="colorOnSecondary">@color/on_primary</item>
+        <item name="colorSecondaryContainer">@color/fill</item>
+        <item name="colorOnSecondaryContainer">@color/text_primary</item>
+
+        <item name="colorTertiary">@color/text_tertiary</item>
+        <item name="colorOnTertiary">@color/on_primary</item>
+        <item name="colorTertiaryContainer">@color/fill</item>
+        <item name="colorOnTertiaryContainer">@color/text_primary</item>
+
+        <item name="android:colorBackground">@color/canvas</item>
+        <item name="android:windowBackground">@color/canvas</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorSurfaceVariant">@color/fill</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorSurfaceContainerLowest">@color/canvas</item>
+        <item name="colorSurfaceContainerLow">@color/surface</item>
+        <item name="colorSurfaceContainer">@color/surface</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_raised</item>
+        <item name="colorSurfaceContainerHighest">@color/fill_strong</item>
+        <item name="colorSurfaceInverse">@color/primary</item>
+        <item name="colorOnSurfaceInverse">@color/on_primary</item>
+
+        <item name="colorOutline">@color/border_strong</item>
+        <item name="colorOutlineVariant">@color/hairline</item>
+        <item name="colorError">@color/danger</item>
+        <item name="colorOnError">@color/on_primary</item>
+
+        <item name="colorControlHighlight">@color/ripple</item>
+        <item name="colorControlActivated">@color/primary</item>
+
+        <!-- Typography Default -->
+        <item name="android:fontFamily">@font/manrope_medium</item>
+        <item name="fontFamily">@font/manrope_medium</item>
+
+        <!-- Edge-to-Edge Transparent Bars -->
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:forceDarkAllowed">false</item>
+
+        <!-- Dialog & Snackbar Overlays -->
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.PQ.Dialog</item>
+    </style>
+
+    <style name="ThemeOverlay.PQ.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/surface_raised</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_raised</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorPrimary">@color/primary</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.PQ.Dialog</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/TextAppearance.PQ.DialogTitle</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/TextAppearance.PQ.DialogBody</item>
+    </style>
+
+    <style name="ShapeAppearance.PQ.Dialog" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
+        <item name="cornerSize">@dimen/r_dialog</item>
+    </style>
+
+    <style name="TextAppearance.PQ.DialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textAppearance">@style/TextAppearance.PQ.Headline</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="TextAppearance.PQ.DialogBody" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textAppearance">@style/TextAppearance.PQ.Body</item>
+        <item name="android:textColor">@color/text_secondary</item>
     </style>
 </resources>
