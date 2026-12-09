@@ -78,6 +78,10 @@ class QuickyPrefs(context: Context) {
         get() = prefs.getBoolean(KEY_GUIDE_SEEN, false)
         set(value) = prefs.edit().putBoolean(KEY_GUIDE_SEEN, value).apply()
 
+    var onboardingSeen: Boolean
+        get() = prefs.getBoolean(KEY_ONBOARDING_SEEN, false)
+        set(value) = prefs.edit().putBoolean(KEY_ONBOARDING_SEEN, value).apply()
+
     var guideExpanded: Boolean?
         get() = if (prefs.contains(KEY_GUIDE_EXPANDED)) prefs.getBoolean(KEY_GUIDE_EXPANDED, true) else null
         set(value) {
@@ -161,6 +165,7 @@ class QuickyPrefs(context: Context) {
         private const val KEY_CLOCKWISE_SPIN = "clockwise_spin"
         private const val KEY_DARK_MODE = "dark_mode"
         private const val KEY_GUIDE_SEEN = "guide_seen"
+        private const val KEY_ONBOARDING_SEEN = "onboarding_seen"
         private const val KEY_GUIDE_EXPANDED = "guide_expanded"
         private const val KEY_PRESET_COUNT = "preset_count"
         private const val KEY_DOCK_X = "dock_x"

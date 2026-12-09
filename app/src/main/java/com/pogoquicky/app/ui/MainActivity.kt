@@ -124,6 +124,7 @@ class MainActivity : AppCompatActivity() {
 
         if (savedInstanceState == null) {
             runColdEntranceStagger()
+            maybeShowFirstLaunchDialog()
         }
     }
 
@@ -413,6 +414,39 @@ class MainActivity : AppCompatActivity() {
             Haptics.tick(it)
             showResetConfirmationDialog()
         }
+    }
+
+    private fun maybeShowFirstLaunchDialog() {
+        if (prefs.onboardingSeen) return
+        val overlayGranted = Settings.canDrawOverlays(this)
+        val serviceRunning = QuickCatchAccessibilityService.instance != null
+        if (overlayGranted && serviceRunning) {
+            prefs.onboardingSeen = true
+            return
+        }
+
+        val dialogView = layoutInflater.inflate(R.layout.dialog_first_launch, null)
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+
+        dialog.setOnDismissListener {
+            prefs.onboardingSeen = true
+        }
+
+        dialogView.findViewById<View>(R.id.btnCloseOnboarding).setOnClickListener {
+            Haptics.tick(it)
+            dialog.dismiss()
+        }
+        val btnGotIt = dialogView.findViewById<MaterialButton>(R.id.btnGotItOnboarding)
+        btnGotIt.attachPressScale(0.97f)
+        btnGotIt.setOnClickListener {
+            Haptics.confirm(it)
+            dialog.dismiss()
+        }
+
+        dialog.show()
     }
 
     private fun showResetConfirmationDialog() {
