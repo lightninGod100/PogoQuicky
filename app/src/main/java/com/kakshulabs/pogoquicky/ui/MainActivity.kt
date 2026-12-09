@@ -9,7 +9,12 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.kakshulabs.pogoquicky.R
 import com.kakshulabs.pogoquicky.data.QuickyPrefs
@@ -19,6 +24,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var prefs: QuickyPrefs
 
+    private lateinit var contentContainer: LinearLayout
     private lateinit var tvOverallBadge: TextView
     private lateinit var tvDockStateSubtitle: TextView
     private lateinit var tvOverlayStatus: TextView
@@ -31,6 +37,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnPresetMinus: TextView
     private lateinit var btnPresetPlus: TextView
     private lateinit var tvPresetCount: TextView
+    private lateinit var btnThemeLight: TextView
+    private lateinit var btnThemeDark: TextView
     private lateinit var layoutSideloadTip: LinearLayout
 
     private lateinit var swOnlyInPogo: SwitchMaterial
@@ -41,11 +49,23 @@ class MainActivity : AppCompatActivity() {
     private lateinit var swClockwiseSpin: SwitchMaterial
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        prefs = QuickyPrefs(this)
+        val targetMode = if (prefs.darkMode) {
+            AppCompatDelegate.MODE_NIGHT_YES
+        } else {
+            AppCompatDelegate.MODE_NIGHT_NO
+        }
+        if (AppCompatDelegate.getDefaultNightMode() != targetMode) {
+            AppCompatDelegate.setDefaultNightMode(targetMode)
+        }
+
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_main)
 
-        prefs = QuickyPrefs(this)
+        configureSystemBars()
         bindViews()
+        applyWindowInsets()
         bindListeners()
     }
 
@@ -54,7 +74,36 @@ class MainActivity : AppCompatActivity() {
         refreshUi()
     }
 
+    private fun configureSystemBars() {
+        val isLight = !prefs.darkMode
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        controller.isAppearanceLightStatusBars = isLight
+        controller.isAppearanceLightNavigationBars = isLight
+    }
+
+    private fun applyWindowInsets() {
+        val baseLeft = contentContainer.paddingLeft
+        val baseTop = contentContainer.paddingTop
+        val baseRight = contentContainer.paddingRight
+        val baseBottom = contentContainer.paddingBottom
+
+        ViewCompat.setOnApplyWindowInsetsListener(contentContainer) { v, windowInsets ->
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            v.setPadding(
+                baseLeft + insets.left,
+                baseTop + insets.top,
+                baseRight + insets.right,
+                baseBottom + insets.bottom
+            )
+            windowInsets
+        }
+        ViewCompat.requestApplyInsets(contentContainer)
+    }
+
     private fun bindViews() {
+        contentContainer = findViewById(R.id.contentContainer)
         tvOverallBadge = findViewById(R.id.tvOverallBadge)
         tvDockStateSubtitle = findViewById(R.id.tvDockStateSubtitle)
         tvOverlayStatus = findViewById(R.id.tvOverlayStatus)
@@ -67,6 +116,8 @@ class MainActivity : AppCompatActivity() {
         btnPresetMinus = findViewById(R.id.btnPresetMinus)
         btnPresetPlus = findViewById(R.id.btnPresetPlus)
         tvPresetCount = findViewById(R.id.tvPresetCount)
+        btnThemeLight = findViewById(R.id.btnThemeLight)
+        btnThemeDark = findViewById(R.id.btnThemeDark)
         layoutSideloadTip = findViewById(R.id.layoutSideloadTip)
 
         swOnlyInPogo = findViewById(R.id.swOnlyInPogo)
@@ -78,6 +129,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun bindListeners() {
+        btnThemeLight.setOnClickListener {
+            if (prefs.darkMode) {
+                prefs.darkMode = false
+                QuickCatchAccessibilityService.instance?.refreshDockTheme()
+                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+            }
+        }
+
+        btnThemeDark.setOnClickListener {
+            if (!prefs.darkMode) {
+                prefs.darkMode = true
+                QuickCatchAccessibilityService.instance?.refreshDockTheme()
+                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+            }
+        }
+
         btnGrantOverlay.setOnClickListener {
             val intent = Intent(
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -172,6 +239,8 @@ class MainActivity : AppCompatActivity() {
         val serviceRunning = QuickCatchAccessibilityService.instance != null
         val allReady = overlayGranted && serviceRunning
 
+        refreshThemeSelector()
+
         // Overall status badge
         if (allReady) {
             tvOverallBadge.text = if (prefs.dockEnabled) "● ACTIVE" else "● READY"
@@ -217,6 +286,21 @@ class MainActivity : AppCompatActivity() {
         refreshDockBanner()
     }
 
+    private fun refreshThemeSelector() {
+        val isDark = prefs.darkMode
+        if (isDark) {
+            btnThemeDark.setBackgroundResource(R.drawable.bg_segment_selected)
+            btnThemeDark.setTextColor(ContextCompat.getColor(this, R.color.on_accent_primary))
+            btnThemeLight.background = null
+            btnThemeLight.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
+        } else {
+            btnThemeLight.setBackgroundResource(R.drawable.bg_segment_selected)
+            btnThemeLight.setTextColor(ContextCompat.getColor(this, R.color.on_accent_primary))
+            btnThemeDark.background = null
+            btnThemeDark.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
+        }
+    }
+
     private fun refreshDockBanner() {
         val overlayGranted = Settings.canDrawOverlays(this)
         val serviceRunning = QuickCatchAccessibilityService.instance != null
@@ -234,7 +318,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             btnToggleDock.text = "Launch Floating Dock"
             btnToggleDock.setBackgroundResource(R.drawable.bg_btn_accent)
-            btnToggleDock.setTextColor(ContextCompat.getColor(this, R.color.bg_dark))
+            btnToggleDock.setTextColor(ContextCompat.getColor(this, R.color.on_accent_primary))
             tvDockStateSubtitle.text = if (allReady) {
                 "Ready to launch over Pokémon GO"
             } else {

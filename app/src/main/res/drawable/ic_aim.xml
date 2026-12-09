@@ -8,14 +8,14 @@
         android:fillColor="#00000000"
         android:pathData="M12,2v3M12,19v3M2,12h3M19,12h3"
         android:strokeWidth="2.2"
-        android:strokeColor="#080C14"
+        android:strokeColor="@color/on_accent_primary"
         android:strokeLineCap="round" />
     <path
         android:fillColor="#00000000"
         android:pathData="M12,12m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0"
         android:strokeWidth="2.2"
-        android:strokeColor="#080C14" />
+        android:strokeColor="@color/on_accent_primary" />
     <path
-        android:fillColor="#080C14"
+        android:fillColor="@color/on_accent_primary"
         android:pathData="M12,12m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
 </vector>

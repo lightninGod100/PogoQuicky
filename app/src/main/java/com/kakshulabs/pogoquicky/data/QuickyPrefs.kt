@@ -70,6 +70,10 @@ class QuickyPrefs(context: Context) {
         get() = prefs.getBoolean(KEY_CLOCKWISE_SPIN, false)
         set(value) = prefs.edit().putBoolean(KEY_CLOCKWISE_SPIN, value).apply()
 
+    var darkMode: Boolean
+        get() = prefs.getBoolean(KEY_DARK_MODE, true)
+        set(value) = prefs.edit().putBoolean(KEY_DARK_MODE, value).apply()
+
     var presetCount: Int
         get() = prefs.getInt(KEY_PRESET_COUNT, ThrowPreset.DEFAULT_SLOTS)
             .coerceIn(ThrowPreset.MIN_SLOTS, ThrowPreset.MAX_SLOTS)
@@ -144,6 +148,7 @@ class QuickyPrefs(context: Context) {
         private const val KEY_CONTINUOUS_AIM = "continuous_aim"
         private const val KEY_HUMANIZE = "humanize"
         private const val KEY_CLOCKWISE_SPIN = "clockwise_spin"
+        private const val KEY_DARK_MODE = "dark_mode"
         private const val KEY_PRESET_COUNT = "preset_count"
         private const val KEY_DOCK_X = "dock_x"
         private const val KEY_DOCK_Y = "dock_y"

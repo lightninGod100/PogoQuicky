@@ -3,6 +3,7 @@ package com.kakshulabs.pogoquicky.overlay
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Handler
@@ -61,7 +62,8 @@ class OverlayController(
         }
 
         val (screenW, screenH) = getScreenSize()
-        val view = LayoutInflater.from(context).inflate(R.layout.overlay_dock, null)
+        val uiContext = themedContext()
+        val view = LayoutInflater.from(uiContext).inflate(R.layout.overlay_dock, null)
 
         val defaultX = screenW - dp(64)
         val defaultY = (screenH * 0.36f).toInt()
@@ -207,10 +209,38 @@ class OverlayController(
         refreshDockVisuals()
     }
 
+    fun refreshDockTheme() {
+        val wasVisible = dockView?.visibility == View.VISIBLE
+        if (dockView == null) return
+        val savedCollapsed = isCollapsed
+        hideDock()
+        if (prefs.dockEnabled) {
+            showDock()
+            if (savedCollapsed) {
+                val dv = dockView
+                isCollapsed = true
+                dv?.findViewById<LinearLayout>(R.id.dockBody)?.visibility = View.GONE
+                dv?.findViewById<View>(R.id.vDragPill)?.visibility = View.GONE
+                dv?.findViewById<ImageView>(R.id.ivCollapsedIcon)?.visibility = View.VISIBLE
+            }
+            if (!wasVisible) {
+                dockView?.visibility = View.GONE
+            }
+        }
+    }
+
+    private fun themedContext(): Context {
+        val config = Configuration(context.resources.configuration)
+        val nightMask = if (prefs.darkMode) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+        config.uiMode = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or nightMask
+        return context.createConfigurationContext(config)
+    }
+
     private fun populatePresetButtons(view: View) {
         val container = view.findViewById<LinearLayout>(R.id.presetContainer) ?: return
         container.removeAllViews()
 
+        val uiContext = themedContext()
         val count = prefs.presetCount
         val presets = ThrowPreset.forCount(count)
         // Compact height when 6-7 slots are shown so the dock stays thumb-friendly
@@ -218,7 +248,7 @@ class OverlayController(
         val gapDp = if (count >= 6) 4 else 5
 
         presets.forEachIndexed { idx, preset ->
-            val btn = TextView(context).apply {
+            val btn = TextView(uiContext).apply {
                 tag = preset
                 layoutParams = LinearLayout.LayoutParams(dp(44), dp(btnHeightDp)).apply {
                     if (idx > 0) topMargin = dp(gapDp)
@@ -226,7 +256,7 @@ class OverlayController(
                 setBackgroundResource(R.drawable.bg_btn_surface)
                 gravity = Gravity.CENTER
                 text = if (prefs.hasCustomPreset(preset)) "${preset.shortLabel}•" else preset.shortLabel
-                setTextColor(context.getColor(R.color.text_primary))
+                setTextColor(uiContext.getColor(R.color.text_primary))
                 textSize = if (count >= 6) 12f else 13f
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
                 setOnClickListener { v ->

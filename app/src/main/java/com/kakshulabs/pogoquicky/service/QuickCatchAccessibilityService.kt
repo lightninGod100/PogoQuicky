@@ -211,6 +211,12 @@ class QuickCatchAccessibilityService : AccessibilityService() {
         }
     }
 
+    fun refreshDockTheme() {
+        if (::overlayController.isInitialized) {
+            overlayController.refreshDockTheme()
+        }
+    }
+
     fun isDockShowing(): Boolean =
         ::overlayController.isInitialized && overlayController.isDockShowing()
 
