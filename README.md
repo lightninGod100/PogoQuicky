@@ -7,7 +7,7 @@
 [![Platform](https://img.shields.io/badge/Android-8.0%2B%20(API%2026--35)-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
 [![Language](https://img.shields.io/badge/Kotlin-2.0-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Offline](https://img.shields.io/badge/Network-100%25%20Offline%20(No%20Internet%20Perm)-16A34A?style=for-the-badge)](#security-privacy--authenticity)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-Verify%20APK%20Hash-394EFF?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/cac61a14e5c8fe9bea67aa1a2ed9d1478d382cc4aa04e5648d76594592e9a05c)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-0%20Detections%20%E2%9C%93-16A34A?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/de27b28c3ed2b0a19646dbfecd4f37b9e9c1817367b42fe040a670a6d5fcd0df)
 [![Version](https://img.shields.io/badge/Version-1.3.0-0A0A0A?style=for-the-badge)](#)
 
 *Execute two-finger Pokémon GO Quick Catches effortlessly with one thumb using a sleek monochrome Light/Dark floating dock, manual-aim gesture replay, configurable 1–7 recorded distance slots, and visual calibration.*
@@ -67,9 +67,9 @@ Before installing, you can check the APK's SHA-256 hash or upload the APK direct
 
 - **Latest APK (`v1.3.0`, `com.pogoquicky.app`) SHA-256:**
   ```text
-  cac61a14e5c8fe9bea67aa1a2ed9d1478d382cc4aa04e5648d76594592e9a05c
+  de27b28c3ed2b0a19646dbfecd4f37b9e9c1817367b42fe040a670a6d5fcd0df
   ```
-- **VirusTotal Lookup:** [Check on VirusTotal →](https://www.virustotal.com/gui/file/cac61a14e5c8fe9bea67aa1a2ed9d1478d382cc4aa04e5648d76594592e9a05c) *(or upload `PogoQuicky.apk` at [virustotal.com](https://www.virustotal.com/gui/home/upload))*
+- **Live VirusTotal Report:** [View VirusTotal Scan →](https://www.virustotal.com/gui/file/de27b28c3ed2b0a19646dbfecd4f37b9e9c1817367b42fe040a670a6d5fcd0df) *(or upload `PogoQuicky.apk` yourself at [virustotal.com](https://www.virustotal.com/gui/home/upload))*
 - **Independent Code Audit:** The entire codebase is ~11 small, readable Kotlin files with zero obfuscation, zero third-party SDKs, and zero native `.so` binaries — you can paste the repo URL into any AI code reviewer or build the APK yourself from source below.
 
 ---
@@ -94,7 +94,8 @@ When installing and setting up PogoQuicky, Android will show **3 standard system
 | **`AIM`** | Toggle transparent Manual-Aim Replay pad (`ON` / `AIM`) with live status LED | — |
 | **`1` – `7`** | Fire 1-tap Quick Catch for a recorded slot (warns if slot is unset) | **Long-press** to enter `REC` mode and record your own custom throw |
 | **`RUN`** | Tap the calibrated top-left flee/run icon | — |
-| **`⚙` Calibrate** | Open full-screen crosshair calibration over Pokémon GO | — |
+| **`🔧` Calibrate** | Open 3-target crosshair calibration over Pokémon GO | — |
+| **`⚙` Settings** | Open PogoQuicky controls, Light/Dark theme & permissions | — |
 | **Android Accessibility Shortcut** *(optional)* | Toggle the floating dock ON / OFF from anywhere | Turn off in *Android Settings → Accessibility → PogoQuicky* if not needed |
 
 > **Tip:** The top 13% of the screen stays uncovered even while Aim Mode is armed, so Pokémon GO's native top-left Run icon and Android's notification shade always remain accessible.
