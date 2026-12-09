@@ -96,7 +96,33 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- 2. Hero Controller Card -->
+            <!-- 2. Appearance (Instant Light / Dark Switcher right at top) -->
+            <LinearLayout
+                android:id="@+id/sectionAppearance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/section_gap"
+                android:orientation="vertical">
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.PQ.Group"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="6dp">
+
+                        <com.kakshulabs.pogoquicky.ui.kit.SegmentedControl
+                            android:id="@+id/themeSegment"
+                            android:layout_width="match_parent"
+                            android:layout_height="34dp" />
+                    </FrameLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <!-- 3. Hero Controller Card -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardHero"
                 style="@style/Widget.PQ.Group.Hero"
@@ -680,40 +706,6 @@
                                 android:layout_height="wrap_content" />
                         </com.kakshulabs.pogoquicky.ui.kit.PqRow>
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
-
-            <!-- 7. Appearance Group (Full-width Sliding Light / Dark Segmented Control) -->
-            <LinearLayout
-                android:id="@+id/sectionAppearance"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/section_gap"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/section_title_inset"
-                    android:layout_marginBottom="@dimen/section_title_bottom"
-                    android:text="APPEARANCE"
-                    android:textAppearance="@style/TextAppearance.PQ.Overline" />
-
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Widget.PQ.Group"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <FrameLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:padding="6dp">
-
-                        <com.kakshulabs.pogoquicky.ui.kit.SegmentedControl
-                            android:id="@+id/themeSegment"
-                            android:layout_width="match_parent"
-                            android:layout_height="34dp" />
-                    </FrameLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
