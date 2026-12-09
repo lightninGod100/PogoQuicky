@@ -51,8 +51,8 @@ class QuickCatchAccessibilityService : AccessibilityService() {
     }
 
     /**
-     * Tapping Android's floating PogoQuicky Accessibility shortcut button ALWAYS brings
-     * the floating dock back on screen immediately (even if hidden by "Pokémon GO Only").
+     * Tapping Android's floating PogoQuicky Accessibility shortcut button toggles
+     * the floating dock ON (visible & expanded) or OFF (hidden).
      */
     private fun handleAccessibilityButtonTap() {
         if (!Settings.canDrawOverlays(this)) {
@@ -60,9 +60,15 @@ class QuickCatchAccessibilityService : AccessibilityService() {
             return
         }
         cancelPendingHide()
-        prefs.dockEnabled = true
-        manualShowOverride = true
-        overlayController.showAndExpandDock()
+        if (overlayController.isDockVisible()) {
+            prefs.dockEnabled = false
+            manualShowOverride = false
+            overlayController.hideDock()
+        } else {
+            prefs.dockEnabled = true
+            manualShowOverride = true
+            overlayController.showAndExpandDock()
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {

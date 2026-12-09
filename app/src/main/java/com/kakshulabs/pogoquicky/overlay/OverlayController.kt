@@ -53,6 +53,9 @@ class OverlayController(
 
     fun isDockShowing(): Boolean = dockView != null
 
+    fun isDockVisible(): Boolean =
+        dockView?.let { it.isAttachedToWindow && it.visibility == View.VISIBLE } == true
+
     fun showDock() {
         if (!Settings.canDrawOverlays(context)) return
         val existing = dockView
