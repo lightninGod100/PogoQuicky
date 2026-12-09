@@ -47,7 +47,7 @@ class QuickyPrefs(context: Context) {
         set(value) = prefs.edit().putBoolean(KEY_DOCK_ENABLED, value).apply()
 
     var onlyInPogo: Boolean
-        get() = prefs.getBoolean(KEY_ONLY_IN_POGO, false)
+        get() = prefs.getBoolean(KEY_ONLY_IN_POGO, true)
         set(value) = prefs.edit().putBoolean(KEY_ONLY_IN_POGO, value).apply()
 
     var autoDismissTray: Boolean
