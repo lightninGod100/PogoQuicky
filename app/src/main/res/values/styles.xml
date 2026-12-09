@@ -20,7 +20,7 @@
 
     <!-- Primary Full-Width CTA -->
     <style name="Widget.PQ.Button.Primary" parent="Widget.Material3.Button.UnelevatedButton">
-        <item name="android:minHeight">48dp</item>
+        <item name="android:minHeight">42dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:stateListAnimator">@null</item>
@@ -71,9 +71,9 @@
     <!-- Hero Meta Chip -->
     <style name="Widget.PQ.Chip.Meta" parent="Widget.AppCompat.TextView">
         <item name="android:background">@drawable/bg_meta_chip</item>
-        <item name="android:paddingStart">8dp</item>
-        <item name="android:paddingEnd">8dp</item>
-        <item name="android:minHeight">24dp</item>
+        <item name="android:paddingStart">7dp</item>
+        <item name="android:paddingEnd">7dp</item>
+        <item name="android:minHeight">20dp</item>
         <item name="android:gravity">center</item>
         <item name="android:textAppearance">@style/TextAppearance.PQ.Mono</item>
         <item name="android:textColor">@color/text_secondary</item>

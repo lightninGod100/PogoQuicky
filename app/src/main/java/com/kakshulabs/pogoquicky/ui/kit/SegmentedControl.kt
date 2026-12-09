@@ -35,7 +35,7 @@ class SegmentedControl @JvmOverloads constructor(
     init {
         setBackgroundResource(R.drawable.bg_segment_track)
         setPadding(trackPad, trackPad, trackPad, trackPad)
-        minimumHeight = dp(38)
+        minimumHeight = dp(34)
 
         thumbView = View(context).apply {
             setBackgroundResource(R.drawable.bg_segment_thumb)

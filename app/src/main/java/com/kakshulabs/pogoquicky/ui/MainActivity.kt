@@ -557,7 +557,7 @@ class MainActivity : AppCompatActivity() {
                 text = label
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
-                    dp(24)
+                    dp(20)
                 ).apply {
                     if (idx > 0) marginStart = dp(6)
                 }
