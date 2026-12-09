@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="PqRow">
+        <attr name="pqIcon" format="reference" />
+        <attr name="pqTitle" format="string" />
+        <attr name="pqSubtitle" format="string" />
+        <attr name="pqDestructive" format="boolean" />
+    </declare-styleable>
+</resources>

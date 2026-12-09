@@ -1,46 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Pure White (Light) Monochrome Palette — Zero Blue/Tint -->
-    <color name="bg_screen">#FFFFFF</color>
-    <color name="bg_card">#F7F7F7</color>
-    <color name="bg_card_elevated">#EFEFEF</color>
-    <color name="bg_hero">#F5F5F5</color>
-    <color name="bg_dock">#F2FFFFFF</color>
-
-    <color name="stroke_subtle">#E5E5E5</color>
-    <color name="stroke_dock">#D4D4D4</color>
-    <color name="divider_subtle">#EAEAEA</color>
+    <!-- Pure White (Light) Monochrome Palette — Strictly Achromatic (R=G=B) -->
+    <color name="canvas">#F5F5F5</color>
+    <color name="canvas_translucent">#F5F5F5F5</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_raised">#FFFFFF</color>
+    <color name="segment_thumb">#FFFFFF</color>
+    <color name="fill">#F2F2F2</color>
+    <color name="fill_strong">#E8E8E8</color>
+    <color name="hairline">#EBEBEB</color>
+    <color name="separator">#EFEFEF</color>
+    <color name="border_strong">#D6D6D6</color>
 
     <color name="text_primary">#0A0A0A</color>
-    <color name="text_secondary">#525252</color>
-    <color name="text_muted">#737373</color>
+    <color name="text_secondary">#5C5C5C</color>
+    <color name="text_tertiary">#8A8A8A</color>
+    <color name="text_disabled">#BDBDBD</color>
 
-    <!-- Primary Monochrome Accent (Black on White) -->
-    <color name="accent_primary">#0A0A0A</color>
-    <color name="on_accent_primary">#FFFFFF</color>
+    <color name="primary">#0A0A0A</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_pressed">#2B2B2B</color>
+    <color name="ripple">#0F000000</color>
+    <color name="scrim">#66000000</color>
 
-    <color name="btn_surface">#FFFFFF</color>
-    <color name="btn_surface_stroke">#D4D4D4</color>
-    <color name="icon_circle_bg">#EFEFEF</color>
-    <color name="icon_circle_stroke">#E0E0E0</color>
-    <color name="badge_neutral_bg">#EFEFEF</color>
-    <color name="badge_neutral_stroke">#D4D4D4</color>
-    <color name="drag_pill">#A3A3A3</color>
-
-    <!-- Switch Colors -->
+    <!-- Custom Switch Tokens -->
     <color name="switch_track_on">#0A0A0A</color>
-    <color name="switch_track_off">#D4D4D4</color>
+    <color name="switch_track_off">#E3E3E3</color>
     <color name="switch_thumb_on">#FFFFFF</color>
     <color name="switch_thumb_off">#FFFFFF</color>
+    <color name="switch_thumb_off_ring">#1F000000</color>
 
-    <!-- Stop / Run Danger Surface -->
-    <color name="cta_stop_bg">#FEF2F2</color>
-    <color name="cta_stop_stroke">#FCA5A5</color>
-    <color name="btn_run_bg">#FEE2E2</color>
-    <color name="btn_run_stroke">#F87171</color>
+    <!-- Semantic Status Accents (Dots, Checkmarks, Stop/Reset/RUN/REC only) -->
+    <color name="success">#16A34A</color>
+    <color name="warning">#D97706</color>
+    <color name="danger">#DC2626</color>
+    <color name="danger_soft">#FEF2F2</color>
+    <color name="danger_border">#F7D4D4</color>
 
-    <!-- Semantic Status Accents -->
-    <color name="accent_red">#DC2626</color>
-    <color name="accent_green">#16A34A</color>
-    <color name="accent_amber">#D97706</color>
+    <!-- Shadow Tints (Light Mode Only) -->
+    <color name="shadow_spot">#1F000000</color>
+    <color name="shadow_ambient">#0D000000</color>
+
+    <!-- Floating Dock Matte Tokens -->
+    <color name="dock_bg">#F2FFFFFF</color>
+    <color name="dock_border">#24000000</color>
+    <color name="dock_rim">#FFFFFFFF</color>
+    <color name="dock_key">#0D000000</color>
+    <color name="dock_key_pressed">#1F000000</color>
+    <color name="dock_divider">#14000000</color>
+    <color name="dock_grip">#40000000</color>
+    <color name="dock_text">#0A0A0A</color>
+    <color name="dock_text_secondary">#6B6B6B</color>
+    <color name="dock_custom_dot">#B30A0A0A</color>
+    <color name="dock_led_off">#33000000</color>
 </resources>

@@ -1,52 +1,102 @@
 package com.kakshulabs.pogoquicky.ui
 
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
+import android.transition.AutoTransition
+import android.transition.TransitionManager
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import com.google.android.material.switchmaterial.SwitchMaterial
+import androidx.core.widget.NestedScrollView
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.kakshulabs.pogoquicky.R
 import com.kakshulabs.pogoquicky.data.QuickyPrefs
+import com.kakshulabs.pogoquicky.gesture.ThrowPreset
 import com.kakshulabs.pogoquicky.service.QuickCatchAccessibilityService
+import com.kakshulabs.pogoquicky.ui.kit.Haptics
+import com.kakshulabs.pogoquicky.ui.kit.Motion
+import com.kakshulabs.pogoquicky.ui.kit.PqRow
+import com.kakshulabs.pogoquicky.ui.kit.SegmentedControl
+import com.kakshulabs.pogoquicky.ui.kit.attachPressScale
+import com.kakshulabs.pogoquicky.ui.kit.shakeHorizontal
+import com.kakshulabs.pogoquicky.ui.kit.slideNumericText
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var prefs: QuickyPrefs
+    private val mainHandler = Handler(Looper.getMainLooper())
 
+    private lateinit var rootScroll: NestedScrollView
     private lateinit var contentContainer: LinearLayout
-    private lateinit var tvOverallBadge: TextView
-    private lateinit var tvDockStateSubtitle: TextView
-    private lateinit var tvOverlayStatus: TextView
-    private lateinit var tvAccessibilityStatus: TextView
-    private lateinit var btnGrantOverlay: TextView
-    private lateinit var btnGrantAccessibility: TextView
-    private lateinit var btnAppInfo: TextView
-    private lateinit var btnToggleDock: TextView
-    private lateinit var btnResetCalibration: TextView
-    private lateinit var btnPresetMinus: TextView
-    private lateinit var btnPresetPlus: TextView
-    private lateinit var tvPresetCount: TextView
-    private lateinit var btnThemeLight: TextView
-    private lateinit var btnThemeDark: TextView
-    private lateinit var layoutSideloadTip: LinearLayout
+    private lateinit var compactBar: LinearLayout
 
-    private lateinit var swOnlyInPogo: SwitchMaterial
-    private lateinit var swAutoDismiss: SwitchMaterial
-    private lateinit var swAutoRun: SwitchMaterial
-    private lateinit var swContinuousAim: SwitchMaterial
-    private lateinit var swHumanize: SwitchMaterial
-    private lateinit var swClockwiseSpin: SwitchMaterial
+    private lateinit var vStatusDot: View
+    private lateinit var vCompactStatusDot: View
+    private lateinit var tvOverallBadge: TextView
+
+    private lateinit var tvHeroTitle: TextView
+    private lateinit var tvDockStateSubtitle: TextView
+    private lateinit var chipContainer: LinearLayout
+    private lateinit var btnToggleDock: MaterialButton
+
+    private lateinit var tvPermCount: TextView
+    private lateinit var rowOverlay: PqRow
+    private lateinit var rowAccessibility: PqRow
+    private lateinit var btnGrantOverlay: MaterialButton
+    private lateinit var btnGrantAccessibility: MaterialButton
+    private lateinit var overlayGrantedTrail: LinearLayout
+    private lateinit var accessibilityGrantedTrail: LinearLayout
+
+    private lateinit var layoutSideloadTip: LinearLayout
+    private lateinit var btnToggleSideloadTip: LinearLayout
+    private lateinit var ivSideloadChevron: ImageView
+    private lateinit var sideloadStepsBody: LinearLayout
+    private lateinit var btnAppInfo: LinearLayout
+
+    private lateinit var stepperContainer: LinearLayout
+    private lateinit var btnPresetMinus: View
+    private lateinit var btnPresetPlus: View
+    private lateinit var ivPresetMinus: ImageView
+    private lateinit var ivPresetPlus: ImageView
+    private lateinit var tvPresetCount: TextView
+
+    private lateinit var swOnlyInPogo: SwitchCompat
+    private lateinit var swAutoDismiss: SwitchCompat
+    private lateinit var swAutoRun: SwitchCompat
+    private lateinit var swContinuousAim: SwitchCompat
+    private lateinit var swHumanize: SwitchCompat
+    private lateinit var swClockwiseSpin: SwitchCompat
+
+    private lateinit var themeSegment: SegmentedControl
+    private lateinit var rowGuideToggle: PqRow
+    private lateinit var ivGuideChevron: ImageView
+    private lateinit var guideBody: LinearLayout
+    private lateinit var btnResetCalibration: PqRow
+    private lateinit var tvFooterVersion: TextView
+
+    private var statusPulseAnimator: ObjectAnimator? = null
+    private var openedAccessibilitySettings = false
+    private var sideloadExpanded = false
+    private var guideExpanded = true
+    private var isBindingSwitches = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         prefs = QuickyPrefs(this)
@@ -66,12 +116,34 @@ class MainActivity : AppCompatActivity() {
         configureSystemBars()
         bindViews()
         applyWindowInsets()
+        setupThemeSegment()
+        setupGuideInitialState()
+        setupFooterVersion()
         bindListeners()
+
+        if (savedInstanceState == null) {
+            runColdEntranceStagger()
+        }
     }
 
     override fun onResume() {
         super.onResume()
+        if (openedAccessibilitySettings && QuickCatchAccessibilityService.instance == null && !sideloadExpanded) {
+            setSideloadExpanded(true, animate = true)
+        }
+        openedAccessibilitySettings = false
         refreshUi()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        stopStatusPulse()
+    }
+
+    override fun onDestroy() {
+        stopStatusPulse()
+        mainHandler.removeCallbacksAndMessages(null)
+        super.onDestroy()
     }
 
     private fun configureSystemBars() {
@@ -97,28 +169,46 @@ class MainActivity : AppCompatActivity() {
                 baseRight + insets.right,
                 baseBottom + insets.bottom
             )
+            compactBar.setPadding(insets.left, insets.top, insets.right, 0)
             windowInsets
         }
         ViewCompat.requestApplyInsets(contentContainer)
     }
 
     private fun bindViews() {
+        rootScroll = findViewById(R.id.rootScroll)
         contentContainer = findViewById(R.id.contentContainer)
+        compactBar = findViewById(R.id.compactBar)
+
+        vStatusDot = findViewById(R.id.vStatusDot)
+        vCompactStatusDot = findViewById(R.id.vCompactStatusDot)
         tvOverallBadge = findViewById(R.id.tvOverallBadge)
+
+        tvHeroTitle = findViewById(R.id.tvHeroTitle)
         tvDockStateSubtitle = findViewById(R.id.tvDockStateSubtitle)
-        tvOverlayStatus = findViewById(R.id.tvOverlayStatus)
-        tvAccessibilityStatus = findViewById(R.id.tvAccessibilityStatus)
+        chipContainer = findViewById(R.id.chipContainer)
+        btnToggleDock = findViewById(R.id.btnToggleDock)
+
+        tvPermCount = findViewById(R.id.tvPermCount)
+        rowOverlay = findViewById(R.id.rowOverlay)
+        rowAccessibility = findViewById(R.id.rowAccessibility)
         btnGrantOverlay = findViewById(R.id.btnGrantOverlay)
         btnGrantAccessibility = findViewById(R.id.btnGrantAccessibility)
+        overlayGrantedTrail = findViewById(R.id.overlayGrantedTrail)
+        accessibilityGrantedTrail = findViewById(R.id.accessibilityGrantedTrail)
+
+        layoutSideloadTip = findViewById(R.id.layoutSideloadTip)
+        btnToggleSideloadTip = findViewById(R.id.btnToggleSideloadTip)
+        ivSideloadChevron = findViewById(R.id.ivSideloadChevron)
+        sideloadStepsBody = findViewById(R.id.sideloadStepsBody)
         btnAppInfo = findViewById(R.id.btnAppInfo)
-        btnToggleDock = findViewById(R.id.btnToggleDock)
-        btnResetCalibration = findViewById(R.id.btnResetCalibration)
+
+        stepperContainer = findViewById(R.id.stepperContainer)
         btnPresetMinus = findViewById(R.id.btnPresetMinus)
         btnPresetPlus = findViewById(R.id.btnPresetPlus)
+        ivPresetMinus = findViewById(R.id.ivPresetMinus)
+        ivPresetPlus = findViewById(R.id.ivPresetPlus)
         tvPresetCount = findViewById(R.id.tvPresetCount)
-        btnThemeLight = findViewById(R.id.btnThemeLight)
-        btnThemeDark = findViewById(R.id.btnThemeDark)
-        layoutSideloadTip = findViewById(R.id.layoutSideloadTip)
 
         swOnlyInPogo = findViewById(R.id.swOnlyInPogo)
         swAutoDismiss = findViewById(R.id.swAutoDismiss)
@@ -126,57 +216,109 @@ class MainActivity : AppCompatActivity() {
         swContinuousAim = findViewById(R.id.swContinuousAim)
         swHumanize = findViewById(R.id.swHumanize)
         swClockwiseSpin = findViewById(R.id.swClockwiseSpin)
+
+        themeSegment = findViewById(R.id.themeSegment)
+        rowGuideToggle = findViewById(R.id.rowGuideToggle)
+        ivGuideChevron = findViewById(R.id.ivGuideChevron)
+        guideBody = findViewById(R.id.guideBody)
+        btnResetCalibration = findViewById(R.id.btnResetCalibration)
+        tvFooterVersion = findViewById(R.id.tvFooterVersion)
+
+        // Tactile press-scale on buttons & stepper
+        btnToggleDock.attachPressScale(0.97f)
+        btnGrantOverlay.attachPressScale(0.95f)
+        btnGrantAccessibility.attachPressScale(0.95f)
+        btnPresetMinus.attachPressScale(0.92f)
+        btnPresetPlus.attachPressScale(0.92f)
+    }
+
+    private fun setupThemeSegment() {
+        themeSegment.setOptions(
+            items = listOf(
+                SegmentedControl.Option("light", "Light", R.drawable.ic_sun),
+                SegmentedControl.Option("dark", "Dark", R.drawable.ic_moon)
+            ),
+            initialIndex = if (prefs.darkMode) 1 else 0
+        ) { idx, _ ->
+            val wantDark = idx == 1
+            if (prefs.darkMode != wantDark) {
+                prefs.darkMode = wantDark
+                QuickCatchAccessibilityService.instance?.refreshDockTheme()
+                // Let the sliding thumb finish before recreating Activity
+                mainHandler.postDelayed({
+                    AppCompatDelegate.setDefaultNightMode(
+                        if (wantDark) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+                    )
+                }, 240L)
+            }
+        }
+    }
+
+    private fun setupGuideInitialState() {
+        guideExpanded = prefs.guideExpanded ?: false
+        setGuideExpanded(guideExpanded, animate = false)
+    }
+
+    private fun setupFooterVersion() {
+        val versionName = runCatching {
+            packageManager.getPackageInfo(packageName, 0).versionName
+        }.getOrNull() ?: "1.3.0"
+        tvFooterVersion.text = "v$versionName · kakshulabs.com"
     }
 
     private fun bindListeners() {
-        btnThemeLight.setOnClickListener {
-            if (prefs.darkMode) {
-                prefs.darkMode = false
-                QuickCatchAccessibilityService.instance?.refreshDockTheme()
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-            }
+        val density = resources.displayMetrics.density
+        val startThresholdPx = 24f * density
+        val fadeRangePx = 40f * density
+        rootScroll.setOnScrollChangeListener { _, _, scrollY, _, _ ->
+            val a = ((scrollY - startThresholdPx) / fadeRangePx).coerceIn(0f, 1f)
+            compactBar.alpha = a
         }
 
-        btnThemeDark.setOnClickListener {
-            if (!prefs.darkMode) {
-                prefs.darkMode = true
-                QuickCatchAccessibilityService.instance?.refreshDockTheme()
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
-            }
-        }
-
-        btnGrantOverlay.setOnClickListener {
-            val intent = Intent(
-                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                Uri.parse("package:$packageName")
+        val openOverlaySettings = {
+            Haptics.tick(rowOverlay)
+            startActivity(
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
             )
-            startActivity(intent)
         }
+        rowOverlay.setOnClickListener { openOverlaySettings() }
+        btnGrantOverlay.setOnClickListener { openOverlaySettings() }
 
-        btnGrantAccessibility.setOnClickListener {
+        val openAccessibilitySettings = {
+            Haptics.tick(rowAccessibility)
+            openedAccessibilitySettings = true
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+        rowAccessibility.setOnClickListener { openAccessibilitySettings() }
+        btnGrantAccessibility.setOnClickListener { openAccessibilitySettings() }
+
+        btnToggleSideloadTip.setOnClickListener {
+            Haptics.tick(it)
+            setSideloadExpanded(!sideloadExpanded, animate = true)
         }
 
         btnAppInfo.setOnClickListener {
-            val intent = Intent(
-                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                Uri.parse("package:$packageName")
+            Haptics.tick(it)
+            startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
             )
-            startActivity(intent)
         }
 
         btnToggleDock.setOnClickListener {
-            if (!Settings.canDrawOverlays(this)) {
-                Toast.makeText(this, "Grant 'Display Over Apps' first", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
+            val overlayGranted = Settings.canDrawOverlays(this)
             val service = QuickCatchAccessibilityService.instance
-            if (service == null) {
-                Toast.makeText(this, "Enable PogoQuicky Accessibility Engine first", Toast.LENGTH_SHORT).show()
+            if (!overlayGranted || service == null) {
+                Haptics.reject(it)
+                val targetRow = if (!overlayGranted) rowOverlay else rowAccessibility
+                scrollToAndFlash(targetRow)
                 return@setOnClickListener
             }
 
+            Haptics.confirm(it)
             prefs.dockEnabled = !prefs.dockEnabled
+            if (prefs.dockEnabled && !prefs.guideSeen) {
+                prefs.guideSeen = true
+            }
             service.syncDockVisibility()
             refreshUi()
 
@@ -185,53 +327,109 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        swOnlyInPogo.setOnCheckedChangeListener { _, isChecked ->
-            prefs.onlyInPogo = isChecked
-            QuickCatchAccessibilityService.instance?.syncDockVisibility()
-            refreshDockBanner()
-        }
-
-        swAutoDismiss.setOnCheckedChangeListener { _, isChecked ->
-            prefs.autoDismissTray = isChecked
-        }
-
-        swAutoRun.setOnCheckedChangeListener { _, isChecked ->
-            prefs.autoRunAfterThrow = isChecked
-        }
-
-        swContinuousAim.setOnCheckedChangeListener { _, isChecked ->
-            prefs.continuousAim = isChecked
-        }
-
-        swHumanize.setOnCheckedChangeListener { _, isChecked ->
-            prefs.humanize = isChecked
-        }
-
-        swClockwiseSpin.setOnCheckedChangeListener { _, isChecked ->
-            prefs.clockwiseSpin = isChecked
-        }
-
-        btnResetCalibration.setOnClickListener {
-            prefs.resetCalibrationAndPresets()
-            QuickCatchAccessibilityService.instance?.refreshDockPresets()
-            Toast.makeText(this, "Calibration & custom presets reset", Toast.LENGTH_SHORT).show()
-        }
-
         btnPresetMinus.setOnClickListener {
-            if (prefs.presetCount > com.kakshulabs.pogoquicky.gesture.ThrowPreset.MIN_SLOTS) {
-                prefs.presetCount = prefs.presetCount - 1
-                tvPresetCount.text = prefs.presetCount.toString()
+            val current = prefs.presetCount
+            if (current > ThrowPreset.MIN_SLOTS) {
+                Haptics.tick(it)
+                val next = current - 1
+                prefs.presetCount = next
+                tvPresetCount.slideNumericText(next.toString(), goingUp = false)
+                updateStepperLimits()
+                refreshMetaChips()
                 QuickCatchAccessibilityService.instance?.refreshDockPresets()
+            } else {
+                Haptics.reject(it)
+                stepperContainer.shakeHorizontal()
             }
         }
 
         btnPresetPlus.setOnClickListener {
-            if (prefs.presetCount < com.kakshulabs.pogoquicky.gesture.ThrowPreset.MAX_SLOTS) {
-                prefs.presetCount = prefs.presetCount + 1
-                tvPresetCount.text = prefs.presetCount.toString()
+            val current = prefs.presetCount
+            if (current < ThrowPreset.MAX_SLOTS) {
+                Haptics.tick(it)
+                val next = current + 1
+                prefs.presetCount = next
+                tvPresetCount.slideNumericText(next.toString(), goingUp = true)
+                updateStepperLimits()
+                refreshMetaChips()
                 QuickCatchAccessibilityService.instance?.refreshDockPresets()
+            } else {
+                Haptics.reject(it)
+                stepperContainer.shakeHorizontal()
             }
         }
+
+        swOnlyInPogo.setOnCheckedChangeListener { v, isChecked ->
+            if (isBindingSwitches) return@setOnCheckedChangeListener
+            Haptics.toggle(v, isChecked)
+            prefs.onlyInPogo = isChecked
+            QuickCatchAccessibilityService.instance?.syncDockVisibility()
+            refreshHeroAndChips()
+        }
+
+        swAutoDismiss.setOnCheckedChangeListener { v, isChecked ->
+            if (isBindingSwitches) return@setOnCheckedChangeListener
+            Haptics.toggle(v, isChecked)
+            prefs.autoDismissTray = isChecked
+        }
+
+        swAutoRun.setOnCheckedChangeListener { v, isChecked ->
+            if (isBindingSwitches) return@setOnCheckedChangeListener
+            Haptics.toggle(v, isChecked)
+            prefs.autoRunAfterThrow = isChecked
+            refreshMetaChips()
+        }
+
+        swContinuousAim.setOnCheckedChangeListener { v, isChecked ->
+            if (isBindingSwitches) return@setOnCheckedChangeListener
+            Haptics.toggle(v, isChecked)
+            prefs.continuousAim = isChecked
+        }
+
+        swHumanize.setOnCheckedChangeListener { v, isChecked ->
+            if (isBindingSwitches) return@setOnCheckedChangeListener
+            Haptics.toggle(v, isChecked)
+            prefs.humanize = isChecked
+            refreshMetaChips()
+        }
+
+        swClockwiseSpin.setOnCheckedChangeListener { v, isChecked ->
+            if (isBindingSwitches) return@setOnCheckedChangeListener
+            Haptics.toggle(v, isChecked)
+            prefs.clockwiseSpin = isChecked
+            refreshMetaChips()
+        }
+
+        rowGuideToggle.setOnClickListener {
+            Haptics.tick(it)
+            guideExpanded = !guideExpanded
+            prefs.guideExpanded = guideExpanded
+            setGuideExpanded(guideExpanded, animate = true)
+        }
+
+        btnResetCalibration.setOnClickListener {
+            Haptics.tick(it)
+            showResetConfirmationDialog()
+        }
+    }
+
+    private fun showResetConfirmationDialog() {
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle("Reset calibration?")
+            .setMessage("Crosshair alignment and all recorded throws will be cleared.")
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Reset") { _, _ ->
+                Haptics.confirm(btnResetCalibration)
+                prefs.resetCalibrationAndPresets()
+                QuickCatchAccessibilityService.instance?.refreshDockPresets()
+                Toast.makeText(this, "Calibration & recorded throws reset", Toast.LENGTH_SHORT).show()
+            }
+            .show()
+
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+            ?.setTextColor(ContextCompat.getColor(this, R.color.danger))
+        dialog.getButton(android.content.DialogInterface.BUTTON_NEGATIVE)
+            ?.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
     }
 
     private fun refreshUi() {
@@ -239,91 +437,215 @@ class MainActivity : AppCompatActivity() {
         val serviceRunning = QuickCatchAccessibilityService.instance != null
         val allReady = overlayGranted && serviceRunning
 
-        refreshThemeSelector()
-
-        // Overall status badge
-        if (allReady) {
-            tvOverallBadge.text = if (prefs.dockEnabled) "● ACTIVE" else "● READY"
-            tvOverallBadge.setTextColor(ContextCompat.getColor(this, R.color.accent_green))
-            tvOverallBadge.setBackgroundResource(R.drawable.bg_badge_green)
-        } else {
-            tvOverallBadge.text = "● SETUP"
-            tvOverallBadge.setTextColor(ContextCompat.getColor(this, R.color.accent_amber))
-            tvOverallBadge.setBackgroundResource(R.drawable.bg_badge_amber)
+        // Status Pill + Compact Bar dot
+        val (dotColorRes, statusText, shouldPulse) = when {
+            allReady && prefs.dockEnabled -> Triple(R.color.success, "Active", true)
+            allReady -> Triple(R.color.success, "Ready", false)
+            else -> Triple(R.color.warning, "Setup", false)
         }
+        val dotTint = ColorStateList.valueOf(ContextCompat.getColor(this, dotColorRes))
+        vStatusDot.backgroundTintList = dotTint
+        vCompactStatusDot.backgroundTintList = dotTint
+        tvOverallBadge.text = statusText
+        if (shouldPulse) startStatusPulse() else stopStatusPulse()
 
-        // Overlay permission row
-        tvOverlayStatus.text = if (overlayGranted) "Granted ✓" else "Permission required"
-        tvOverlayStatus.setTextColor(
-            ContextCompat.getColor(this, if (overlayGranted) R.color.accent_green else R.color.accent_amber)
-        )
-        btnGrantOverlay.text = if (overlayGranted) "Done" else "Grant"
-        btnGrantOverlay.setTextColor(
-            ContextCompat.getColor(this, if (overlayGranted) R.color.accent_green else R.color.text_primary)
-        )
+        // Permissions section
+        val grantedCount = (if (overlayGranted) 1 else 0) + (if (serviceRunning) 1 else 0)
+        tvPermCount.text = "$grantedCount of 2"
 
-        // Accessibility permission row
-        tvAccessibilityStatus.text = if (serviceRunning) "Active ✓" else "Not enabled"
-        tvAccessibilityStatus.setTextColor(
-            ContextCompat.getColor(this, if (serviceRunning) R.color.accent_green else R.color.accent_amber)
-        )
-        btnGrantAccessibility.text = if (serviceRunning) "Settings" else "Enable"
-        btnGrantAccessibility.setTextColor(
-            ContextCompat.getColor(this, if (serviceRunning) R.color.accent_green else R.color.text_primary)
-        )
+        rowOverlay.setSubtitle(if (overlayGranted) "Granted" else "Required")
+        rowOverlay.setStatusDot(if (overlayGranted) R.color.success else R.color.warning)
+        btnGrantOverlay.visibility = if (overlayGranted) View.GONE else View.VISIBLE
+        overlayGrantedTrail.visibility = if (overlayGranted) View.VISIBLE else View.GONE
 
-        // Hide Android 13-15 sideload hint once Accessibility is already active
+        rowAccessibility.setSubtitle(if (serviceRunning) "Running" else "Required")
+        rowAccessibility.setStatusDot(if (serviceRunning) R.color.success else R.color.warning)
+        btnGrantAccessibility.visibility = if (serviceRunning) View.GONE else View.VISIBLE
+        accessibilityGrantedTrail.visibility = if (serviceRunning) View.VISIBLE else View.GONE
+
         layoutSideloadTip.visibility = if (serviceRunning) View.GONE else View.VISIBLE
 
+        // Stepper & switches
         tvPresetCount.text = prefs.presetCount.toString()
+        updateStepperLimits()
+
+        isBindingSwitches = true
         swOnlyInPogo.isChecked = prefs.onlyInPogo
         swAutoDismiss.isChecked = prefs.autoDismissTray
         swAutoRun.isChecked = prefs.autoRunAfterThrow
         swContinuousAim.isChecked = prefs.continuousAim
         swHumanize.isChecked = prefs.humanize
         swClockwiseSpin.isChecked = prefs.clockwiseSpin
+        isBindingSwitches = false
 
-        refreshDockBanner()
+        themeSegment.setSelectedIndex(if (prefs.darkMode) 1 else 0, animate = false)
+
+        refreshHeroAndChips()
     }
 
-    private fun refreshThemeSelector() {
-        val isDark = prefs.darkMode
-        if (isDark) {
-            btnThemeDark.setBackgroundResource(R.drawable.bg_segment_selected)
-            btnThemeDark.setTextColor(ContextCompat.getColor(this, R.color.on_accent_primary))
-            btnThemeLight.background = null
-            btnThemeLight.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
-        } else {
-            btnThemeLight.setBackgroundResource(R.drawable.bg_segment_selected)
-            btnThemeLight.setTextColor(ContextCompat.getColor(this, R.color.on_accent_primary))
-            btnThemeDark.background = null
-            btnThemeDark.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
-        }
-    }
-
-    private fun refreshDockBanner() {
+    private fun refreshHeroAndChips() {
         val overlayGranted = Settings.canDrawOverlays(this)
         val serviceRunning = QuickCatchAccessibilityService.instance != null
         val allReady = overlayGranted && serviceRunning
+        val missingCount = (if (!overlayGranted) 1 else 0) + (if (!serviceRunning) 1 else 0)
 
-        if (prefs.dockEnabled && allReady) {
-            btnToggleDock.text = "Stop Floating Dock"
-            btnToggleDock.setBackgroundResource(R.drawable.bg_cta_stop)
-            btnToggleDock.setTextColor(ContextCompat.getColor(this, R.color.accent_red))
-            tvDockStateSubtitle.text = if (prefs.onlyInPogo) {
-                "Armed — auto-shows inside Pokémon GO"
-            } else {
-                "Floating dock is live on screen"
+        when {
+            !allReady -> {
+                tvHeroTitle.text = "Finish setup"
+                tvDockStateSubtitle.text = if (missingCount == 1) {
+                    "1 permission needed below"
+                } else {
+                    "2 permissions needed below"
+                }
+                btnToggleDock.text = "Grant permissions to launch"
+                btnToggleDock.setIconResource(R.drawable.ic_lock)
+                btnToggleDock.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.fill_strong))
+                btnToggleDock.strokeWidth = 0
+                val fg = ContextCompat.getColor(this, R.color.text_secondary)
+                btnToggleDock.setTextColor(fg)
+                btnToggleDock.iconTint = ColorStateList.valueOf(fg)
             }
-        } else {
-            btnToggleDock.text = "Launch Floating Dock"
-            btnToggleDock.setBackgroundResource(R.drawable.bg_btn_accent)
-            btnToggleDock.setTextColor(ContextCompat.getColor(this, R.color.on_accent_primary))
-            tvDockStateSubtitle.text = if (allReady) {
-                "Ready to launch over Pokémon GO"
-            } else {
-                "Complete permissions below to start"
+            prefs.dockEnabled -> {
+                tvHeroTitle.text = "Dock is live"
+                tvDockStateSubtitle.text = if (prefs.onlyInPogo) {
+                    "Armed — appears inside Pokémon GO"
+                } else {
+                    "Floating dock is live on screen"
+                }
+                btnToggleDock.text = "Stop Floating Dock"
+                btnToggleDock.setIconResource(R.drawable.ic_stop)
+                btnToggleDock.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.danger_soft))
+                btnToggleDock.strokeWidth = dp(1)
+                btnToggleDock.strokeColor = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.danger_border))
+                val danger = ContextCompat.getColor(this, R.color.danger)
+                btnToggleDock.setTextColor(danger)
+                btnToggleDock.iconTint = ColorStateList.valueOf(danger)
+            }
+            else -> {
+                tvHeroTitle.text = "Ready to launch"
+                tvDockStateSubtitle.text = if (prefs.onlyInPogo) {
+                    "Shows automatically in Pokémon GO"
+                } else {
+                    "Stays on screen everywhere"
+                }
+                btnToggleDock.text = "Launch Floating Dock"
+                btnToggleDock.setIconResource(R.drawable.ic_play)
+                btnToggleDock.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.primary))
+                btnToggleDock.strokeWidth = 0
+                val onPrimary = ContextCompat.getColor(this, R.color.on_primary)
+                btnToggleDock.setTextColor(onPrimary)
+                btnToggleDock.iconTint = ColorStateList.valueOf(onPrimary)
             }
         }
+
+        refreshMetaChips()
     }
+
+    private fun refreshMetaChips() {
+        chipContainer.removeAllViews()
+        val chips = buildList {
+            val n = prefs.presetCount
+            add(if (n == 1) "1 SLOT" else "$n SLOTS")
+            add(if (prefs.clockwiseSpin) "CW SPIN" else "CCW SPIN")
+            if (prefs.humanize) add("HUMANIZED")
+            if (prefs.autoRunAfterThrow) add("AUTO-RUN")
+            if (!prefs.onlyInPogo) add("ALWAYS ON")
+        }
+
+        chips.forEachIndexed { idx, label ->
+            val tv = TextView(this, null, 0, R.style.Widget_PQ_Chip_Meta).apply {
+                text = label
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    dp(24)
+                ).apply {
+                    if (idx > 0) marginStart = dp(6)
+                }
+            }
+            chipContainer.addView(tv)
+        }
+    }
+
+    private fun updateStepperLimits() {
+        val count = prefs.presetCount
+        ivPresetMinus.alpha = if (count <= ThrowPreset.MIN_SLOTS) 0.3f else 1f
+        ivPresetPlus.alpha = if (count >= ThrowPreset.MAX_SLOTS) 0.3f else 1f
+    }
+
+    private fun setSideloadExpanded(expanded: Boolean, animate: Boolean) {
+        sideloadExpanded = expanded
+        if (animate && Motion.animatorsEnabled()) {
+            TransitionManager.beginDelayedTransition(contentContainer, AutoTransition().setDuration(Motion.BASE))
+        }
+        sideloadStepsBody.visibility = if (expanded) View.VISIBLE else View.GONE
+        val targetRot = if (expanded) 180f else 0f
+        if (animate && Motion.animatorsEnabled()) {
+            ivSideloadChevron.animate().rotation(targetRot).setDuration(Motion.BASE).setInterpolator(Motion.DECELERATE).start()
+        } else {
+            ivSideloadChevron.rotation = targetRot
+        }
+    }
+
+    private fun setGuideExpanded(expanded: Boolean, animate: Boolean) {
+        if (animate && Motion.animatorsEnabled()) {
+            TransitionManager.beginDelayedTransition(contentContainer, AutoTransition().setDuration(Motion.BASE))
+        }
+        guideBody.visibility = if (expanded) View.VISIBLE else View.GONE
+        val targetRot = if (expanded) 180f else 0f
+        if (animate && Motion.animatorsEnabled()) {
+            ivGuideChevron.animate().rotation(targetRot).setDuration(Motion.BASE).setInterpolator(Motion.DECELERATE).start()
+        } else {
+            ivGuideChevron.rotation = targetRot
+        }
+    }
+
+    private fun scrollToAndFlash(target: PqRow) {
+        rootScroll.post {
+            val y = (target.parent as? View)?.let { parent ->
+                val loc = IntArray(2)
+                val scrollLoc = IntArray(2)
+                target.getLocationInWindow(loc)
+                rootScroll.getLocationInWindow(scrollLoc)
+                (rootScroll.scrollY + loc[1] - scrollLoc[1] - dp(80)).coerceAtLeast(0)
+            } ?: 0
+            rootScroll.smoothScrollTo(0, y)
+            target.postDelayed({ target.flashRippleTwice() }, 240L)
+        }
+    }
+
+    private fun startStatusPulse() {
+        if (!Motion.animatorsEnabled()) return
+        if (statusPulseAnimator?.isRunning == true) return
+        statusPulseAnimator = ObjectAnimator.ofFloat(vStatusDot, View.ALPHA, 1f, 0.35f).apply {
+            duration = 1600L
+            repeatMode = ValueAnimator.REVERSE
+            repeatCount = ValueAnimator.INFINITE
+            start()
+        }
+    }
+
+    private fun stopStatusPulse() {
+        statusPulseAnimator?.cancel()
+        statusPulseAnimator = null
+        vStatusDot.alpha = 1f
+    }
+
+    private fun runColdEntranceStagger() {
+        if (!Motion.animatorsEnabled()) return
+        val dy = dp(12).toFloat()
+        for (i in 0 until contentContainer.childCount) {
+            val child = contentContainer.getChildAt(i)
+            child.alpha = 0f
+            child.translationY = dy
+            child.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay(i * 40L)
+                .setDuration(Motion.SLOW)
+                .setInterpolator(Motion.DECELERATE)
+                .start()
+        }
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }

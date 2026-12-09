@@ -1,35 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/dockRoot"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_dock"
-    android:elevation="12dp"
     android:gravity="center_horizontal"
     android:orientation="vertical"
     android:padding="6dp">
 
-    <!-- Drag / Collapse handle -->
+    <!-- Drag / Collapse handle (44x20 expanded -> 36x36 collapsed squircle puck) -->
     <FrameLayout
         android:id="@+id/tvHandle"
         android:layout_width="44dp"
-        android:layout_height="26dp"
-        android:gravity="center">
+        android:layout_height="20dp">
 
         <View
             android:id="@+id/vDragPill"
-            android:layout_width="22dp"
-            android:layout_height="4dp"
+            android:layout_width="16dp"
+            android:layout_height="3.5dp"
             android:layout_gravity="center"
             android:background="@drawable/bg_drag_pill" />
 
         <ImageView
             android:id="@+id/ivCollapsedIcon"
-            android:layout_width="26dp"
-            android:layout_height="26dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:layout_gravity="center"
             android:contentDescription="@string/app_name"
-            android:src="@drawable/ic_launcher"
+            android:src="@drawable/ic_mark"
+            android:tint="@color/dock_text"
+            android:visibility="gone" />
+
+        <View
+            android:id="@+id/vPuckLed"
+            android:layout_width="6dp"
+            android:layout_height="6dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="3dp"
+            android:layout_marginEnd="3dp"
+            android:background="@drawable/dot_6"
             android:visibility="gone" />
     </FrameLayout>
 
@@ -41,42 +51,63 @@
         android:gravity="center_horizontal"
         android:orientation="vertical">
 
-        <!-- Manual-Aim Replay toggle -->
-        <LinearLayout
+        <!-- AIM Key with Hardware Status LED (consistent Light/Dark monochrome key) -->
+        <FrameLayout
             android:id="@+id/btnAim"
             android:layout_width="44dp"
             android:layout_height="46dp"
-            android:layout_marginTop="2dp"
-            android:background="@drawable/bg_btn_accent"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_dock_aim"
+            android:clickable="true"
+            android:focusable="true">
 
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:contentDescription="Aim"
-                android:src="@drawable/ic_aim" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/tvAimLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:text="AIM"
-                android:textColor="@color/on_accent_primary"
-                android:textSize="9.5sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="Aim"
+                    android:src="@drawable/ic_aim"
+                    android:tint="@color/dock_text" />
 
-        <!-- Subtle divider -->
+                <TextView
+                    android:id="@+id/tvAimLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/jetbrainsmono_semibold"
+                    android:includeFontPadding="false"
+                    android:letterSpacing="0.08"
+                    android:text="AIM"
+                    android:textAllCaps="true"
+                    android:textColor="@color/dock_text"
+                    android:textSize="8.5dp"
+                    tools:ignore="SpUsage" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/vAimLed"
+                android:layout_width="6dp"
+                android:layout_height="6dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="5dp"
+                android:layout_marginEnd="5dp"
+                android:background="@drawable/dot_6" />
+        </FrameLayout>
+
+        <!-- Minimal module divider -->
         <View
-            android:layout_width="26dp"
-            android:layout_height="1dp"
-            android:layout_marginTop="7dp"
-            android:layout_marginBottom="7dp"
-            android:background="@color/stroke_subtle" />
+            android:layout_width="16dp"
+            android:layout_height="0.75dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="6dp"
+            android:background="@color/dock_divider" />
 
-        <!-- Dynamic Distance Preset Slots (1..7, configurable in Settings) -->
+        <!-- Dynamic Distance Preset Slots (1..7) -->
         <LinearLayout
             android:id="@+id/presetContainer"
             android:layout_width="wrap_content"
@@ -84,20 +115,22 @@
             android:gravity="center_horizontal"
             android:orientation="vertical" />
 
-        <!-- Subtle divider -->
+        <!-- Minimal module divider -->
         <View
-            android:layout_width="26dp"
-            android:layout_height="1dp"
-            android:layout_marginTop="7dp"
-            android:layout_marginBottom="7dp"
-            android:background="@color/stroke_subtle" />
+            android:layout_width="16dp"
+            android:layout_height="0.75dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="6dp"
+            android:background="@color/dock_divider" />
 
-        <!-- Run / Walk icon macro button -->
+        <!-- RUN Key (Running person icon + high-contrast White/Black label) -->
         <LinearLayout
             android:id="@+id/btnRun"
             android:layout_width="44dp"
-            android:layout_height="40dp"
-            android:background="@drawable/bg_btn_run"
+            android:layout_height="38dp"
+            android:background="@drawable/ripple_dock_run"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
             android:orientation="vertical">
 
@@ -105,31 +138,40 @@
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:contentDescription="Run"
-                android:src="@drawable/ic_run" />
+                android:src="@drawable/ic_run"
+                android:tint="@color/dock_text" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:fontFamily="@font/jetbrainsmono_semibold"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.08"
                 android:text="RUN"
-                android:textColor="@color/accent_red"
-                android:textSize="9sp"
-                android:textStyle="bold" />
+                android:textAllCaps="true"
+                android:textColor="@color/dock_text"
+                android:textSize="8.5dp"
+                tools:ignore="SpUsage" />
         </LinearLayout>
 
-        <!-- Calibration icon button -->
+        <!-- Calibrate Ghost Key -->
         <FrameLayout
             android:id="@+id/btnCalibrate"
             android:layout_width="44dp"
-            android:layout_height="32dp"
-            android:layout_marginTop="5dp"
-            android:background="@drawable/bg_btn_surface">
+            android:layout_height="28dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/ripple_dock_ghost"
+            android:clickable="true"
+            android:focusable="true">
 
             <ImageView
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:layout_gravity="center"
                 android:contentDescription="Calibrate"
-                android:src="@drawable/ic_calibrate" />
+                android:src="@drawable/ic_calibrate"
+                android:tint="@color/dock_text_secondary" />
         </FrameLayout>
     </LinearLayout>
 </LinearLayout>

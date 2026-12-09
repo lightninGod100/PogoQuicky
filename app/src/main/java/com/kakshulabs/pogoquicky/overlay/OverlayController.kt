@@ -1,8 +1,10 @@
 package com.kakshulabs.pogoquicky.overlay
 
+import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.os.Build
@@ -10,13 +12,12 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.util.DisplayMetrics
+import android.util.TypedValue
 import android.view.Gravity
-import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
-import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -27,6 +28,9 @@ import com.kakshulabs.pogoquicky.data.QuickyPrefs
 import com.kakshulabs.pogoquicky.gesture.QuickCatchEngine
 import com.kakshulabs.pogoquicky.gesture.ThrowPath
 import com.kakshulabs.pogoquicky.gesture.ThrowPreset
+import com.kakshulabs.pogoquicky.ui.kit.Haptics
+import com.kakshulabs.pogoquicky.ui.kit.Motion
+import com.kakshulabs.pogoquicky.ui.kit.attachPressScale
 import kotlin.math.abs
 
 class OverlayController(
@@ -41,6 +45,7 @@ class OverlayController(
     private var dockParams: WindowManager.LayoutParams? = null
     private var captureView: ThrowCaptureView? = null
     private var calibrationView: CalibrationOverlayView? = null
+    private var ledPulseAnimator: ObjectAnimator? = null
 
     private var isCollapsed = false
     private var isAimArmed = false
@@ -90,6 +95,7 @@ class OverlayController(
     }
 
     fun hideDock() {
+        stopLedPulse()
         disarmAimMode()
         hideCalibration()
         dockView?.let {
@@ -102,10 +108,8 @@ class OverlayController(
     fun showAndExpandDock() {
         showDock()
         val dv = dockView ?: return
-        isCollapsed = false
-        dv.findViewById<LinearLayout>(R.id.dockBody)?.visibility = View.VISIBLE
-        dv.findViewById<View>(R.id.vDragPill)?.visibility = View.VISIBLE
-        dv.findViewById<ImageView>(R.id.ivCollapsedIcon)?.visibility = View.GONE
+        val params = dockParams ?: return
+        setCollapsedState(dv, params, collapsed = false, animate = false)
         dv.visibility = View.VISIBLE
         refreshDockVisuals()
     }
@@ -114,6 +118,7 @@ class OverlayController(
         if (visible) {
             if (prefs.dockEnabled) showDock()
         } else {
+            stopLedPulse()
             disarmAimMode()
             hideCalibration()
             dockView?.visibility = View.GONE
@@ -123,12 +128,13 @@ class OverlayController(
     @SuppressLint("ClickableViewAccessibility")
     private fun bindDockControls(view: View, params: WindowManager.LayoutParams) {
         val handle = view.findViewById<FrameLayout>(R.id.tvHandle)
-        val vDragPill = view.findViewById<View>(R.id.vDragPill)
-        val ivCollapsedIcon = view.findViewById<ImageView>(R.id.ivCollapsedIcon)
-        val body = view.findViewById<LinearLayout>(R.id.dockBody)
-        val btnAim = view.findViewById<LinearLayout>(R.id.btnAim)
+        val btnAim = view.findViewById<FrameLayout>(R.id.btnAim)
         val btnRun = view.findViewById<LinearLayout>(R.id.btnRun)
         val btnCalibrate = view.findViewById<FrameLayout>(R.id.btnCalibrate)
+
+        btnAim.attachPressScale(0.92f)
+        btnRun.attachPressScale(0.92f)
+        btnCalibrate.attachPressScale(0.92f)
 
         // Drag dock by handle with smooth edge-snap; short tap collapses/expands
         var initialX = 0
@@ -163,13 +169,10 @@ class OverlayController(
 
                 MotionEvent.ACTION_UP -> {
                     if (isDragging) {
-                        snapDockToEdge(view, params)
+                        snapDockToEdge(view, params, animate = true)
                     } else {
-                        v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                        isCollapsed = !isCollapsed
-                        body.visibility = if (isCollapsed) View.GONE else View.VISIBLE
-                        vDragPill.visibility = if (isCollapsed) View.GONE else View.VISIBLE
-                        ivCollapsedIcon.visibility = if (isCollapsed) View.VISIBLE else View.GONE
+                        Haptics.keyTap(v)
+                        setCollapsedState(view, params, collapsed = !isCollapsed, animate = true)
                     }
                     true
                 }
@@ -179,10 +182,11 @@ class OverlayController(
         }
 
         btnAim.setOnClickListener { v ->
-            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             if (isAimArmed && recordingTarget == null) {
+                Haptics.keyTap(v)
                 disarmAimMode()
             } else {
+                Haptics.confirm(v)
                 recordingTarget = null
                 armAimMode()
             }
@@ -191,16 +195,81 @@ class OverlayController(
         populatePresetButtons(view)
 
         btnRun.setOnClickListener { v ->
-            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            Haptics.keyTap(v)
             val (w, h) = getScreenSize()
             engine.tapRunIcon(w, h)
         }
 
         btnCalibrate.setOnClickListener { v ->
-            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            Haptics.keyTap(v)
             disarmAimMode()
             showCalibration()
         }
+    }
+
+    private fun setCollapsedState(
+        view: View,
+        params: WindowManager.LayoutParams,
+        collapsed: Boolean,
+        animate: Boolean
+    ) {
+        isCollapsed = collapsed
+        val handle = view.findViewById<FrameLayout>(R.id.tvHandle)
+        val vDragPill = view.findViewById<View>(R.id.vDragPill)
+        val ivCollapsedIcon = view.findViewById<ImageView>(R.id.ivCollapsedIcon)
+        val body = view.findViewById<LinearLayout>(R.id.dockBody)
+
+        val handleLp = handle.layoutParams as LinearLayout.LayoutParams
+        if (collapsed) {
+            handleLp.width = dp(36)
+            handleLp.height = dp(36)
+            handle.layoutParams = handleLp
+            vDragPill.visibility = View.GONE
+            ivCollapsedIcon.visibility = View.VISIBLE
+
+            if (animate && Motion.animatorsEnabled()) {
+                body.animate().cancel()
+                body.animate()
+                    .alpha(0f)
+                    .translationY(-dp(6).toFloat())
+                    .setDuration(Motion.FAST)
+                    .setInterpolator(Motion.ACCELERATE)
+                    .withEndAction {
+                        body.visibility = View.GONE
+                        body.alpha = 1f
+                        body.translationY = 0f
+                        view.post { snapDockToEdge(view, params, animate = false) }
+                    }
+                    .start()
+            } else {
+                body.visibility = View.GONE
+                view.post { snapDockToEdge(view, params, animate = false) }
+            }
+        } else {
+            handleLp.width = dp(44)
+            handleLp.height = dp(20)
+            handle.layoutParams = handleLp
+            vDragPill.visibility = View.VISIBLE
+            ivCollapsedIcon.visibility = View.GONE
+            body.visibility = View.VISIBLE
+
+            if (animate && Motion.animatorsEnabled()) {
+                body.animate().cancel()
+                body.alpha = 0f
+                body.translationY = -dp(6).toFloat()
+                body.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setDuration(160L)
+                    .setInterpolator(Motion.DECELERATE)
+                    .start()
+            } else {
+                body.alpha = 1f
+                body.translationY = 0f
+            }
+            view.post { snapDockToEdge(view, params, animate = false) }
+        }
+        refreshDockVisuals()
     }
 
     fun rebuildPresetButtons() {
@@ -216,12 +285,10 @@ class OverlayController(
         hideDock()
         if (prefs.dockEnabled) {
             showDock()
-            if (savedCollapsed) {
-                val dv = dockView
-                isCollapsed = true
-                dv?.findViewById<LinearLayout>(R.id.dockBody)?.visibility = View.GONE
-                dv?.findViewById<View>(R.id.vDragPill)?.visibility = View.GONE
-                dv?.findViewById<ImageView>(R.id.ivCollapsedIcon)?.visibility = View.VISIBLE
+            val dv = dockView
+            val params = dockParams
+            if (savedCollapsed && dv != null && params != null) {
+                setCollapsedState(dv, params, collapsed = true, animate = false)
             }
             if (!wasVisible) {
                 dockView?.visibility = View.GONE
@@ -243,29 +310,25 @@ class OverlayController(
         val uiContext = themedContext()
         val count = prefs.presetCount
         val presets = ThrowPreset.forCount(count)
-        // Compact height when 6-7 slots are shown so the dock stays thumb-friendly
-        val btnHeightDp = if (count >= 6) 28 else 32
-        val gapDp = if (count >= 6) 4 else 5
+        val btnHeightDp = if (count >= 6) 30 else 34
+        val textSizeDp = if (count >= 6) 14f else 15f
 
         presets.forEachIndexed { idx, preset ->
-            val btn = TextView(uiContext).apply {
+            val btn = TextView(uiContext, null, 0, R.style.Widget_PQ_DockKey).apply {
                 tag = preset
                 layoutParams = LinearLayout.LayoutParams(dp(44), dp(btnHeightDp)).apply {
-                    if (idx > 0) topMargin = dp(gapDp)
+                    if (idx > 0) topMargin = dp(4)
                 }
-                setBackgroundResource(R.drawable.bg_btn_surface)
-                gravity = Gravity.CENTER
-                text = if (prefs.hasCustomPreset(preset)) "${preset.shortLabel}•" else preset.shortLabel
-                setTextColor(uiContext.getColor(R.color.text_primary))
-                textSize = if (count >= 6) 12f else 13f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                text = preset.shortLabel
+                setTextSize(TypedValue.COMPLEX_UNIT_DIP, textSizeDp)
+                attachPressScale(0.92f)
                 setOnClickListener { v ->
-                    v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    Haptics.keyTap(v)
                     disarmAimMode()
                     triggerPresetQuickCatch(preset)
                 }
                 setOnLongClickListener { v ->
-                    v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                    Haptics.longPress(v)
                     recordingTarget = preset
                     armAimMode()
                     Toast.makeText(
@@ -280,21 +343,35 @@ class OverlayController(
         }
     }
 
-    private fun snapDockToEdge(view: View, params: WindowManager.LayoutParams) {
+    private fun snapDockToEdge(view: View, params: WindowManager.LayoutParams, animate: Boolean) {
         val (screenW, _) = getScreenSize()
         val margin = dp(8)
-        val dockW = if (view.width > 0) view.width else dp(56)
+        val dockW = if (view.width > 0) view.width else dp(if (isCollapsed) 48 else 56)
         val startX = params.x
-        val targetX = if (startX + dockW / 2 < screenW / 2) margin else (screenW - dockW - margin).coerceAtLeast(margin)
+        val targetX = if (startX + dockW / 2 < screenW / 2) {
+            margin
+        } else {
+            (screenW - dockW - margin).coerceAtLeast(margin)
+        }
 
-        ValueAnimator.ofInt(startX, targetX).apply {
-            duration = 180L
-            interpolator = DecelerateInterpolator()
-            addUpdateListener { anim ->
-                params.x = anim.animatedValue as Int
-                runCatching { windowManager.updateViewLayout(view, params) }
+        if (animate && Motion.animatorsEnabled()) {
+            ValueAnimator.ofInt(startX, targetX).apply {
+                duration = Motion.BASE
+                interpolator = Motion.DECELERATE
+                addUpdateListener { anim ->
+                    params.x = anim.animatedValue as Int
+                    runCatching { windowManager.updateViewLayout(view, params) }
+                }
+                addListener(object : android.animation.AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: android.animation.Animator) {
+                        Haptics.snapEnd(view)
+                    }
+                })
+                start()
             }
-            start()
+        } else {
+            params.x = targetX
+            runCatching { windowManager.updateViewLayout(view, params) }
         }
         prefs.dockPosX = targetX
         prefs.dockPosY = params.y
@@ -311,7 +388,6 @@ class OverlayController(
         }
 
         val (screenW, screenH) = getScreenSize()
-        // Leave the top 13% open so the top-left Run icon and notification shade are ALWAYS tappable!
         val topMargin = (screenH * 0.13f).toInt()
         val captureH = screenH - topMargin
 
@@ -377,14 +453,12 @@ class OverlayController(
             return
         }
 
-        // Hide capture overlay BEFORE dispatching so it never intercepts the injected gesture
         captureView?.visibility = View.GONE
         val keepArmed = prefs.continuousAim
         if (!keepArmed) {
             disarmAimMode()
         }
 
-        // Wait ~40ms for WindowManager to commit overlay visibility before injecting gesture
         mainHandler.postDelayed({
             val (w, h) = getScreenSize()
             engine.executeQuickCatch(path, w, h) {
@@ -473,33 +547,80 @@ class OverlayController(
 
     private fun refreshDockVisuals() {
         val dv = dockView ?: return
-        val btnAim = dv.findViewById<LinearLayout>(R.id.btnAim)
+        val uiContext = themedContext()
         val tvAimLabel = dv.findViewById<TextView>(R.id.tvAimLabel)
+        val vAimLed = dv.findViewById<View>(R.id.vAimLed)
+        val vPuckLed = dv.findViewById<View>(R.id.vPuckLed)
         val presetContainer = dv.findViewById<LinearLayout>(R.id.presetContainer)
+
+        stopLedPulse()
 
         when {
             recordingTarget != null -> {
-                btnAim.setBackgroundResource(R.drawable.bg_btn_amber)
                 tvAimLabel.text = "REC"
+                val danger = uiContext.getColor(R.color.danger)
+                vAimLed.backgroundTintList = ColorStateList.valueOf(danger)
+                vPuckLed.backgroundTintList = ColorStateList.valueOf(danger)
+                vPuckLed.visibility = if (isCollapsed) View.VISIBLE else View.GONE
+                startLedPulse(if (isCollapsed) vPuckLed else vAimLed, 800L, 0.25f)
             }
             isAimArmed -> {
-                btnAim.setBackgroundResource(R.drawable.bg_btn_active)
                 tvAimLabel.text = "ON"
+                val success = uiContext.getColor(R.color.success)
+                vAimLed.backgroundTintList = ColorStateList.valueOf(success)
+                vPuckLed.backgroundTintList = ColorStateList.valueOf(success)
+                vPuckLed.visibility = if (isCollapsed) View.VISIBLE else View.GONE
+                startLedPulse(if (isCollapsed) vPuckLed else vAimLed, 1400L, 0.45f)
             }
             else -> {
-                btnAim.setBackgroundResource(R.drawable.bg_btn_accent)
                 tvAimLabel.text = "AIM"
+                vAimLed.backgroundTintList = ColorStateList.valueOf(uiContext.getColor(R.color.dock_led_off))
+                vAimLed.alpha = 1f
+                vPuckLed.visibility = View.GONE
             }
         }
 
-        // Update custom-recorded dot indicator for each dynamic preset button
+        // Update preset keys: recording highlight vs custom dot vs default
+        val dockText = uiContext.getColor(R.color.dock_text)
+        val dangerColor = uiContext.getColor(R.color.danger)
         if (presetContainer != null) {
             for (i in 0 until presetContainer.childCount) {
                 val child = presetContainer.getChildAt(i) as? TextView ?: continue
                 val preset = child.tag as? ThrowPreset ?: continue
-                child.text = if (prefs.hasCustomPreset(preset)) "${preset.shortLabel}•" else preset.shortLabel
+                child.text = preset.shortLabel
+                when {
+                    recordingTarget == preset -> {
+                        child.setBackgroundResource(R.drawable.bg_dock_key_rec)
+                        child.setTextColor(dangerColor)
+                    }
+                    prefs.hasCustomPreset(preset) -> {
+                        child.setBackgroundResource(R.drawable.bg_dock_key_custom)
+                        child.setTextColor(dockText)
+                    }
+                    else -> {
+                        child.setBackgroundResource(R.drawable.ripple_dock_key)
+                        child.setTextColor(dockText)
+                    }
+                }
             }
         }
+    }
+
+    private fun startLedPulse(target: View, durationMs: Long, minAlpha: Float) {
+        if (!Motion.animatorsEnabled()) return
+        ledPulseAnimator = ObjectAnimator.ofFloat(target, View.ALPHA, 1f, minAlpha).apply {
+            duration = durationMs
+            repeatMode = ValueAnimator.REVERSE
+            repeatCount = ValueAnimator.INFINITE
+            start()
+        }
+    }
+
+    private fun stopLedPulse() {
+        ledPulseAnimator?.cancel()
+        ledPulseAnimator = null
+        dockView?.findViewById<View>(R.id.vAimLed)?.alpha = 1f
+        dockView?.findViewById<View>(R.id.vPuckLed)?.alpha = 1f
     }
 
     private fun getScreenSize(): Pair<Int, Int> {
