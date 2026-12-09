@@ -773,21 +773,21 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
-                                android:paddingStart="16dp"
-                                android:paddingTop="12dp"
-                                android:paddingEnd="16dp"
-                                android:paddingBottom="12dp">
+                                android:paddingStart="14dp"
+                                android:paddingTop="7dp"
+                                android:paddingEnd="14dp"
+                                android:paddingBottom="7dp">
 
                                 <TextView
                                     style="@style/Widget.PQ.Keycap"
-                                    android:layout_width="40dp"
-                                    android:layout_height="30dp"
+                                    android:layout_width="36dp"
+                                    android:layout_height="26dp"
                                     android:text="AIM" />
 
                                 <LinearLayout
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginStart="14dp"
+                                    android:layout_marginStart="12dp"
                                     android:layout_weight="1"
                                     android:orientation="vertical">
 
@@ -800,7 +800,7 @@
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:layout_marginTop="2dp"
+                                        android:layout_marginTop="1dp"
                                         android:text="Flick with one thumb. Drag or resize the ring anytime."
                                         android:textAppearance="@style/TextAppearance.PQ.Caption" />
                                 </LinearLayout>
@@ -812,21 +812,21 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
-                                android:paddingStart="16dp"
-                                android:paddingTop="12dp"
-                                android:paddingEnd="16dp"
-                                android:paddingBottom="12dp">
+                                android:paddingStart="14dp"
+                                android:paddingTop="7dp"
+                                android:paddingEnd="14dp"
+                                android:paddingBottom="7dp">
 
                                 <TextView
                                     style="@style/Widget.PQ.Keycap"
-                                    android:layout_width="40dp"
-                                    android:layout_height="30dp"
+                                    android:layout_width="36dp"
+                                    android:layout_height="26dp"
                                     android:text="1–7" />
 
                                 <LinearLayout
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginStart="14dp"
+                                    android:layout_marginStart="12dp"
                                     android:layout_weight="1"
                                     android:orientation="vertical">
 
@@ -839,7 +839,7 @@
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:layout_marginTop="2dp"
+                                        android:layout_marginTop="1dp"
                                         android:text="One-tap curveballs. Long-press a number to record your own."
                                         android:textAppearance="@style/TextAppearance.PQ.Caption" />
                                 </LinearLayout>
@@ -851,21 +851,21 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
-                                android:paddingStart="16dp"
-                                android:paddingTop="12dp"
-                                android:paddingEnd="16dp"
-                                android:paddingBottom="12dp">
+                                android:paddingStart="14dp"
+                                android:paddingTop="7dp"
+                                android:paddingEnd="14dp"
+                                android:paddingBottom="7dp">
 
                                 <TextView
                                     style="@style/Widget.PQ.Keycap"
-                                    android:layout_width="40dp"
-                                    android:layout_height="30dp"
+                                    android:layout_width="36dp"
+                                    android:layout_height="26dp"
                                     android:text="RUN" />
 
                                 <LinearLayout
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginStart="14dp"
+                                    android:layout_marginStart="12dp"
                                     android:layout_weight="1"
                                     android:orientation="vertical">
 
@@ -878,7 +878,7 @@
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:layout_marginTop="2dp"
+                                        android:layout_marginTop="1dp"
                                         android:text="Taps the top-left flee icon for you."
                                         android:textAppearance="@style/TextAppearance.PQ.Caption" />
                                 </LinearLayout>
@@ -890,19 +890,19 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
-                                android:paddingStart="16dp"
-                                android:paddingTop="12dp"
-                                android:paddingEnd="16dp"
-                                android:paddingBottom="12dp">
+                                android:paddingStart="14dp"
+                                android:paddingTop="7dp"
+                                android:paddingEnd="14dp"
+                                android:paddingBottom="7dp">
 
                                 <FrameLayout
-                                    android:layout_width="40dp"
-                                    android:layout_height="30dp"
+                                    android:layout_width="36dp"
+                                    android:layout_height="26dp"
                                     android:background="@drawable/bg_keycap">
 
                                     <ImageView
-                                        android:layout_width="16dp"
-                                        android:layout_height="16dp"
+                                        android:layout_width="15dp"
+                                        android:layout_height="15dp"
                                         android:layout_gravity="center"
                                         android:contentDescription="@null"
                                         android:src="@drawable/ic_calibrate"
@@ -912,7 +912,7 @@
                                 <LinearLayout
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginStart="14dp"
+                                    android:layout_marginStart="12dp"
                                     android:layout_weight="1"
                                     android:orientation="vertical">
 
@@ -925,7 +925,7 @@
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:layout_marginTop="2dp"
+                                        android:layout_marginTop="1dp"
                                         android:text="Line up the crosshairs over Pokémon GO."
                                         android:textAppearance="@style/TextAppearance.PQ.Caption" />
                                 </LinearLayout>
@@ -937,19 +937,19 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
-                                android:paddingStart="16dp"
-                                android:paddingTop="12dp"
-                                android:paddingEnd="16dp"
-                                android:paddingBottom="12dp">
+                                android:paddingStart="14dp"
+                                android:paddingTop="7dp"
+                                android:paddingEnd="14dp"
+                                android:paddingBottom="7dp">
 
                                 <FrameLayout
-                                    android:layout_width="40dp"
-                                    android:layout_height="30dp"
+                                    android:layout_width="36dp"
+                                    android:layout_height="26dp"
                                     android:background="@drawable/bg_keycap">
 
                                     <ImageView
-                                        android:layout_width="16dp"
-                                        android:layout_height="16dp"
+                                        android:layout_width="15dp"
+                                        android:layout_height="15dp"
                                         android:layout_gravity="center"
                                         android:contentDescription="@null"
                                         android:src="@drawable/ic_grip"
@@ -959,7 +959,7 @@
                                 <LinearLayout
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginStart="14dp"
+                                    android:layout_marginStart="12dp"
                                     android:layout_weight="1"
                                     android:orientation="vertical">
 
@@ -972,7 +972,7 @@
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:layout_marginTop="2dp"
+                                        android:layout_marginTop="1dp"
                                         android:text="Drag to snap to an edge. Tap to collapse."
                                         android:textAppearance="@style/TextAppearance.PQ.Caption" />
                                 </LinearLayout>

@@ -8,8 +8,8 @@
     <color name="segment_thumb">#FFFFFF</color>
     <color name="fill">#F2F2F2</color>
     <color name="fill_strong">#E8E8E8</color>
-    <color name="hairline">#EBEBEB</color>
-    <color name="separator">#EFEFEF</color>
+    <color name="hairline">#E2E2E2</color>
+    <color name="separator">#DCDCDC</color>
     <color name="border_strong">#D6D6D6</color>
 
     <color name="text_primary">#0A0A0A</color>
