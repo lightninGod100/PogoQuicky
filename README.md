@@ -7,8 +7,8 @@
 [![Platform](https://img.shields.io/badge/Android-8.0%2B%20(API%2026--35)-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
 [![Language](https://img.shields.io/badge/Kotlin-2.0-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Offline](https://img.shields.io/badge/Network-100%25%20Offline%20(No%20Internet%20Perm)-16A34A?style=for-the-badge)](#security-privacy--authenticity)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-0%20Detections%20%E2%9C%93-16A34A?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/de27b28c3ed2b0a19646dbfecd4f37b9e9c1817367b42fe040a670a6d5fcd0df)
-[![Version](https://img.shields.io/badge/Version-1.3.0-0A0A0A?style=for-the-badge)](#)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-0%20Detections%20%E2%9C%93-16A34A?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/17d3d5bdfb3528dd224d0681193225023e5ec3771bf4a65d1f441081f52041ae)
+[![Version](https://img.shields.io/badge/Version-1.3.1-0A0A0A?style=for-the-badge)](#)
 
 *Execute two-finger Pokémon GO Quick Catches effortlessly with one thumb using a sleek monochrome Light/Dark floating dock, manual-aim gesture replay, configurable 1–7 recorded distance slots, and visual calibration.*
 
@@ -40,7 +40,7 @@ flowchart LR
 | **🔢 Configurable Distance Slots (`1`–`7`)** | Shows **`1–5`** by default — adjust from **1 to 7 slots** live in Settings. Long-press any slot to record and save your own custom curveball; tapping an unset slot warns instead of wasting a ball. |
 | **⭕ Draggable & Resizable Target Ring** | Concentric catch-ring guide (Outer, Great, Excellent bullseye + `START HERE` Poké Ball marker) that you can **drag** onto any Pokémon and resize with **`−` / `+`** while recording or aiming. |
 | **🏃 1-Tap `RUN` Macro** | Thumb-height `RUN` button on the floating dock that taps Pokémon GO's top-left flee/run icon once you confirm the ball hits (plus an optional *Auto-Run* toggle in Settings). |
-| **⚙️ Visual Calibration (`⚙`)** | Drag 4 precision reticles (`BALL ICON`, `POKE BALL`, `DISMISS`, `RUN ICON`) directly over a live Pokémon GO catch screen. Stored as normalized `0..1` screen ratios so they survive DPI/resolution changes. |
+| **🔧 Visual Calibration (`🔧`)** | Drag 3 precision reticles (`BALL ICON`, `POKE BALL`, `RUN ICON`) directly over a live Pokémon GO catch screen. Stored as normalized `0..1` screen ratios so they survive DPI/resolution changes. |
 | **🌗 Pure Monochrome Light & Dark Modes** | Switch instantly between **Light (Pure White)** and **Dark (Pure OLED Black)** themes — both the main app and the matte floating dock sync seamlessly. |
 | **🧲 Hardware-Style Floating Dock** | Matte dual-stroke pill with edge-snapping drag, breathing status LED, haptic feedback, 1-tap collapse into a compact puck, Accessibility shortcut ON/OFF toggle, and optional **Pokémon GO Only** auto-show/hide. |
 | **🎲 Humanization Jitter** | Optional subtle randomized coordinate and timing offsets so automated strokes aren't pixel-identical. |
@@ -65,11 +65,11 @@ Inspect [`app/src/main/AndroidManifest.xml`](app/src/main/AndroidManifest.xml) y
 ### 3. Verify APK Authenticity on VirusTotal
 Before installing, you can check the APK's SHA-256 hash or upload the APK directly to **VirusTotal**:
 
-- **Latest APK (`v1.3.0`, `com.pogoquicky.app`) SHA-256:**
+- **Latest APK (`v1.3.1`, `com.pogoquicky.app`) SHA-256:**
   ```text
-  de27b28c3ed2b0a19646dbfecd4f37b9e9c1817367b42fe040a670a6d5fcd0df
+  17d3d5bdfb3528dd224d0681193225023e5ec3771bf4a65d1f441081f52041ae
   ```
-- **Live VirusTotal Report:** [View VirusTotal Scan →](https://www.virustotal.com/gui/file/de27b28c3ed2b0a19646dbfecd4f37b9e9c1817367b42fe040a670a6d5fcd0df) *(or upload `PogoQuicky.apk` yourself at [virustotal.com](https://www.virustotal.com/gui/home/upload))*
+- **Live VirusTotal Report:** [View VirusTotal Scan →](https://www.virustotal.com/gui/file/17d3d5bdfb3528dd224d0681193225023e5ec3771bf4a65d1f441081f52041ae) *(or upload `PogoQuicky.apk` yourself at [virustotal.com](https://www.virustotal.com/gui/home/upload))*
 - **Independent Code Audit:** The entire codebase is ~11 small, readable Kotlin files with zero obfuscation, zero third-party SDKs, and zero native `.so` binaries — you can paste the repo URL into any AI code reviewer or build the APK yourself from source below.
 
 ---
