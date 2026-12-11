@@ -1099,7 +1099,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             app:pqIcon="@drawable/ic_bug"
-                            app:pqSubtitle="Open GitHub Issues in your browser"
+                            app:pqSubtitle="No account needed · Opens in browser"
                             app:pqTitle="Report a bug or feedback">
 
                             <ImageView

@@ -165,6 +165,14 @@ app/src/main/
 
 ---
 
+## 💬 Feedback & Bug Reports
+
+Found a glitch or have a feature idea?
+- **Quick Form (no account needed):** [Submit Bug / Feedback](https://forms.gle/YxY2P2dcY131Ky7o7)
+- **GitHub:** [Open an Issue](https://github.com/lightninGod100/PogoQuicky/issues/new/choose)
+
+---
+
 ## ⚠️ Disclaimer
 
 PogoQuicky is an independent, open-source Android accessibility & overlay project built for educational and one-handed ergonomics purposes. It does **not** modify the Pokémon GO binary, inject code, collect data, or require root. However, automated input overlays may violate Niantic's Terms of Service — use responsibly and at your own discretion.

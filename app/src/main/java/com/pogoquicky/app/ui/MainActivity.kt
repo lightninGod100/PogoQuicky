@@ -421,7 +421,7 @@ class MainActivity : AppCompatActivity() {
 
         rowReportBug.setOnClickListener {
             Haptics.tick(it)
-            openExternalUrl("https://github.com/lightninGod100/PogoQuicky/issues/new/choose")
+            openExternalUrl("https://forms.gle/YxY2P2dcY131Ky7o7")
         }
 
         rowCheckUpdates.setOnClickListener {
