@@ -47,6 +47,7 @@ class OverlayController(
     private var captureView: ThrowCaptureView? = null
     private var calibrationView: CalibrationOverlayView? = null
     private var ledPulseAnimator: ObjectAnimator? = null
+    private var snapAnimator: ValueAnimator? = null
 
     private var isCollapsed = false
     private var isAimArmed = false
@@ -55,19 +56,14 @@ class OverlayController(
     fun isDockShowing(): Boolean = dockView != null
 
     fun isDockVisible(): Boolean =
-        dockView?.let { it.isAttachedToWindow && it.visibility == View.VISIBLE } == true
+        dockView?.let { it.visibility == View.VISIBLE } == true
 
     fun showDock() {
         if (!Settings.canDrawOverlays(context)) return
         val existing = dockView
         if (existing != null) {
-            if (existing.isAttachedToWindow) {
-                existing.visibility = View.VISIBLE
-                return
-            } else {
-                dockView = null
-                dockParams = null
-            }
+            existing.visibility = View.VISIBLE
+            return
         }
 
         val (screenW, screenH) = getScreenSize()
@@ -92,18 +88,22 @@ class OverlayController(
         }
 
         bindDockControls(view, params)
-        windowManager.addView(view, params)
+        val added = runCatching { windowManager.addView(view, params) }.isSuccess
+        if (!added) return
         dockView = view
         dockParams = params
         refreshDockVisuals()
     }
 
     fun hideDock() {
+        snapAnimator?.cancel()
+        snapAnimator = null
         stopLedPulse()
         disarmAimMode()
         hideCalibration()
-        dockView?.let {
-            runCatching { windowManager.removeView(it) }
+        dockView?.let { view ->
+            runCatching { windowManager.removeViewImmediate(view) }
+                .onFailure { runCatching { windowManager.removeView(view) } }
         }
         dockView = null
         dockParams = null
@@ -152,6 +152,8 @@ class OverlayController(
         handle.setOnTouchListener { v, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    snapAnimator?.cancel()
+                    snapAnimator = null
                     initialX = params.x
                     initialY = params.y
                     touchStartX = event.rawX
@@ -368,17 +370,25 @@ class OverlayController(
             (screenW - dockW - margin).coerceAtLeast(margin)
         }
 
+        snapAnimator?.cancel()
+        snapAnimator = null
+
         if (animate && Motion.animatorsEnabled()) {
-            ValueAnimator.ofInt(startX, targetX).apply {
+            snapAnimator = ValueAnimator.ofInt(startX, targetX).apply {
                 duration = Motion.BASE
                 interpolator = Motion.DECELERATE
                 addUpdateListener { anim ->
+                    if (dockView !== view) {
+                        cancel()
+                        return@addUpdateListener
+                    }
                     params.x = anim.animatedValue as Int
                     runCatching { windowManager.updateViewLayout(view, params) }
                 }
                 addListener(object : android.animation.AnimatorListenerAdapter() {
                     override fun onAnimationEnd(animation: android.animation.Animator) {
-                        Haptics.snapEnd(view)
+                        if (snapAnimator === animation) snapAnimator = null
+                        if (dockView === view) Haptics.snapEnd(view)
                     }
                 })
                 start()
@@ -557,7 +567,8 @@ class OverlayController(
         val dv = dockView ?: return
         val dpParams = dockParams ?: return
         runCatching {
-            windowManager.removeView(dv)
+            runCatching { windowManager.removeViewImmediate(dv) }
+                .onFailure { windowManager.removeView(dv) }
             windowManager.addView(dv, dpParams)
         }
     }

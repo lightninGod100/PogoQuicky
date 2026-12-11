@@ -26,6 +26,14 @@ class QuickCatchAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        if (::overlayController.isInitialized) {
+            overlayController.hideDock()
+        }
+        accessibilityButtonCallback?.let { cb ->
+            runCatching { accessibilityButtonController.unregisterAccessibilityButtonCallback(cb) }
+        }
+        accessibilityButtonCallback = null
+
         instance = this
         prefs = QuickyPrefs(this)
         engine = QuickCatchEngine(this, prefs)
