@@ -1066,7 +1066,70 @@
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
-            <!-- 10. Footer (Plain, non-tappable) -->
+            <!-- 10. Feedback & Updates (Opens browser — app stays 100% offline) -->
+            <LinearLayout
+                android:id="@+id/sectionFeedback"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/section_gap"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/section_title_inset"
+                    android:layout_marginBottom="@dimen/section_title_bottom"
+                    android:text="FEEDBACK &amp; UPDATES"
+                    android:textAppearance="@style/TextAppearance.PQ.Overline" />
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.PQ.Group"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:divider="@drawable/divider_inset"
+                        android:orientation="vertical"
+                        android:showDividers="middle">
+
+                        <com.pogoquicky.app.ui.kit.PqRow
+                            android:id="@+id/rowReportBug"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:pqIcon="@drawable/ic_bug"
+                            app:pqSubtitle="Open GitHub Issues in your browser"
+                            app:pqTitle="Report a bug or feedback">
+
+                            <ImageView
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_arrow_up_right"
+                                app:tint="@color/text_tertiary" />
+                        </com.pogoquicky.app.ui.kit.PqRow>
+
+                        <com.pogoquicky.app.ui.kit.PqRow
+                            android:id="@+id/rowCheckUpdates"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:pqIcon="@drawable/ic_download"
+                            app:pqSubtitle="View latest APK releases on GitHub"
+                            app:pqTitle="Releases &amp; updates">
+
+                            <ImageView
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_arrow_up_right"
+                                app:tint="@color/text_tertiary" />
+                        </com.pogoquicky.app.ui.kit.PqRow>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <!-- 11. Footer (Plain, non-tappable) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

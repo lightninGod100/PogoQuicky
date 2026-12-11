@@ -91,6 +91,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var ivGuideChevron: ImageView
     private lateinit var guideBody: LinearLayout
     private lateinit var btnResetCalibration: PqRow
+    private lateinit var rowReportBug: PqRow
+    private lateinit var rowCheckUpdates: PqRow
     private lateinit var tvFooterVersion: TextView
 
     private var statusPulseAnimator: ObjectAnimator? = null
@@ -225,6 +227,8 @@ class MainActivity : AppCompatActivity() {
         ivGuideChevron = findViewById(R.id.ivGuideChevron)
         guideBody = findViewById(R.id.guideBody)
         btnResetCalibration = findViewById(R.id.btnResetCalibration)
+        rowReportBug = findViewById(R.id.rowReportBug)
+        rowCheckUpdates = findViewById(R.id.rowCheckUpdates)
         tvFooterVersion = findViewById(R.id.tvFooterVersion)
 
         // Tactile press-scale on buttons & stepper
@@ -413,6 +417,24 @@ class MainActivity : AppCompatActivity() {
         btnResetCalibration.setOnClickListener {
             Haptics.tick(it)
             showResetConfirmationDialog()
+        }
+
+        rowReportBug.setOnClickListener {
+            Haptics.tick(it)
+            openExternalUrl("https://github.com/lightninGod100/PogoQuicky/issues/new/choose")
+        }
+
+        rowCheckUpdates.setOnClickListener {
+            Haptics.tick(it)
+            openExternalUrl("https://github.com/lightninGod100/PogoQuicky/releases/latest")
+        }
+    }
+
+    private fun openExternalUrl(url: String) {
+        runCatching {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }.onFailure {
+            Toast.makeText(this, "No browser found to open link", Toast.LENGTH_SHORT).show()
         }
     }
 

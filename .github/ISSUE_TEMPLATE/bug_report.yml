@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a glitch, crash, or unexpected behavior in PogoQuicky
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Phone model & Android version
+      placeholder: "e.g., Pixel 8 / OnePlus 12 / Samsung S24, Android 15"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: PogoQuicky version
+      placeholder: "e.g., v1.3.1 (shown at bottom of the app)"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug or glitch clearly.
+      placeholder: "e.g., When I drag the floating dock..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Pokémon GO
+        2. Tap ...
+        3. Observe ...
+    validations:
+      required: false
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or screen recording (optional)
+      description: Drag and drop screenshots here if helpful.
