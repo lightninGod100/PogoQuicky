@@ -37,7 +37,8 @@ import kotlin.math.abs
 class OverlayController(
     private val context: Context,
     private val prefs: QuickyPrefs,
-    private val engine: QuickCatchEngine
+    private val engine: QuickCatchEngine,
+    private val onDockClosed: (() -> Unit)? = null
 ) {
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -136,11 +137,13 @@ class OverlayController(
         val btnRun = view.findViewById<LinearLayout>(R.id.btnRun)
         val btnCalibrate = view.findViewById<FrameLayout>(R.id.btnCalibrate)
         val btnSettings = view.findViewById<FrameLayout>(R.id.btnSettings)
+        val btnClose = view.findViewById<FrameLayout>(R.id.btnClose)
 
         btnAim.attachPressScale(0.92f)
         btnRun.attachPressScale(0.92f)
         btnCalibrate.attachPressScale(0.92f)
         btnSettings.attachPressScale(0.92f)
+        btnClose.attachPressScale(0.92f)
 
         // Drag dock by handle with smooth edge-snap; short tap collapses/expands
         var initialX = 0
@@ -221,6 +224,13 @@ class OverlayController(
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             }
             runCatching { context.startActivity(intent) }
+        }
+
+        btnClose.setOnClickListener { v ->
+            Haptics.keyTap(v)
+            prefs.dockEnabled = false
+            onDockClosed?.invoke()
+            hideDock()
         }
     }
 

@@ -37,7 +37,10 @@ class QuickCatchAccessibilityService : AccessibilityService() {
         instance = this
         prefs = QuickyPrefs(this)
         engine = QuickCatchEngine(this, prefs)
-        overlayController = OverlayController(this, prefs, engine)
+        overlayController = OverlayController(this, prefs, engine) {
+            cancelPendingHide()
+            manualShowOverride = false
+        }
 
         registerFloatingAccessibilityButton()
 

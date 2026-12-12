@@ -192,5 +192,24 @@
                 android:src="@drawable/ic_calibrate"
                 android:tint="@color/dock_text_secondary" />
         </FrameLayout>
+
+        <!-- Close / Exit Dock Ghost Key (×) -->
+        <FrameLayout
+            android:id="@+id/btnClose"
+            android:layout_width="44dp"
+            android:layout_height="28dp"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/ripple_dock_ghost"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_gravity="center"
+                android:contentDescription="Close floating dock"
+                android:src="@drawable/ic_close"
+                android:tint="@color/dock_text_secondary" />
+        </FrameLayout>
     </LinearLayout>
 </LinearLayout>
