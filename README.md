@@ -2,25 +2,26 @@
 
 # ⚡ PogoQuicky
 
-**One-Handed Pokémon GO Quick Catch Controller for Android (No Root · 100% Offline)**
+**One-Handed Accessibility Controller for Pokémon GO on Android (No Root · 100% Offline)**
 
 [![Platform](https://img.shields.io/badge/Android-8.0%2B%20(API%2026--35)-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
+[![Accessibility](https://img.shields.io/badge/Built%20For-One--Handed%20Accessibility-2563EB?style=for-the-badge)](#why-pogoquicky)
 [![Language](https://img.shields.io/badge/Kotlin-2.0-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Offline](https://img.shields.io/badge/Network-100%25%20Offline%20(No%20Internet%20Perm)-16A34A?style=for-the-badge)](#security-privacy--authenticity)
 [![VirusTotal](https://img.shields.io/badge/VirusTotal-0%20Detections%20%E2%9C%93-16A34A?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/bd65e5ed554b9299f8fc28a4d13aa1dd3db2a5e38ccbb6adf7b237665d6d36d3)
 [![Version](https://img.shields.io/badge/Version-1.3.2-0A0A0A?style=for-the-badge)](#)
 
-*Execute two-finger Pokémon GO Quick Catches effortlessly with one thumb using a sleek monochrome Light/Dark floating dock, manual-aim gesture replay, configurable 1–7 recorded distance slots, and visual calibration.*
+*Built for specially abled players, players with limited hand mobility, and anyone playing one-handed — convert two-finger Quick Catch gestures into effortless single-thumb actions using a sleek monochrome Light/Dark floating dock, manual-aim gesture replay, configurable 1–7 recorded slots, and visual calibration.*
 
 </div>
 
 ---
 
-## 🎯 Why PogoQuicky?
+## ♿ Why PogoQuicky?
 
-The Pokémon GO **Quick Catch** technique dramatically speeds up catching by holding and dragging the bottom-right Ball menu icon while throwing with a second finger, then exiting as soon as the ball lands. Pulling that off **one-handed** on modern tall phones is awkward — and on non-rooted Android, `AccessibilityService` cannot hold a synthetic touch down while your physical finger simultaneously touches the screen.
+Pokémon GO's **Quick Catch** gesture requires simultaneously holding and dragging the bottom-right Ball menu icon with one hand while throwing a curveball with the other. For **specially abled players, people with limited hand mobility, limb differences, wrist/hand pain, or anyone playing one-handed**, that two-finger simultaneous gesture is difficult or impossible to perform — and on non-rooted Android, `AccessibilityService` cannot hold a synthetic touch down while your physical finger simultaneously touches the screen.
 
-**PogoQuicky solves this cleanly without root** by combining a lightweight floating controller with a two-stroke simultaneous `GestureDescription` replay engine:
+**PogoQuicky bridges that accessibility gap cleanly without root, game modification, or cheating** by combining a lightweight floating controller with a two-stroke simultaneous `GestureDescription` replay engine:
 
 ```mermaid
 flowchart LR
@@ -176,4 +177,4 @@ Found a glitch or have a feature idea?
 
 ## ⚠️ Disclaimer
 
-PogoQuicky is an independent, open-source Android accessibility & overlay project built for educational and one-handed ergonomics purposes. It does **not** modify the Pokémon GO binary, inject code, collect data, or require root. However, automated input overlays may violate Niantic's Terms of Service — use responsibly and at your own discretion.
+PogoQuicky is an independent, open-source Android accessibility & one-handed ergonomics helper built to assist specially abled players and players with limited hand mobility. It is **not** a cheat tool: it does **not** modify Pokémon GO files, read or manipulate game memory/data, spoof GPS, inject code, collect user data, or require root. It relies solely on Android's standard `AccessibilityService` touch gesture API and operates 100% offline. Please use responsibly and at your own discretion.
