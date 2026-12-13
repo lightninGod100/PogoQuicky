@@ -71,9 +71,9 @@ class OverlayController(
         val uiContext = themedContext()
         val view = LayoutInflater.from(uiContext).inflate(R.layout.overlay_dock, null)
 
-        val defaultX = screenW - dp(64)
+        val defaultX = screenW - dp(52)
         val defaultY = (screenH * 0.36f).toInt()
-        val savedX = if (prefs.dockPosX >= 0) prefs.dockPosX.coerceIn(dp(6), screenW - dp(62)) else defaultX
+        val savedX = if (prefs.dockPosX >= 0) prefs.dockPosX.coerceIn(dp(6), screenW - dp(50)) else defaultX
         val savedY = if (prefs.dockPosY >= 0) prefs.dockPosY.coerceIn(dp(48), screenH - dp(260)) else defaultY
 
         val params = WindowManager.LayoutParams(
@@ -248,8 +248,8 @@ class OverlayController(
 
         val handleLp = handle.layoutParams as LinearLayout.LayoutParams
         if (collapsed) {
-            handleLp.width = dp(36)
-            handleLp.height = dp(36)
+            handleLp.width = dp(32)
+            handleLp.height = dp(32)
             handle.layoutParams = handleLp
             vDragPill.visibility = View.GONE
             ivCollapsedIcon.visibility = View.VISIBLE
@@ -273,8 +273,8 @@ class OverlayController(
                 view.post { snapDockToEdge(view, params, animate = false) }
             }
         } else {
-            handleLp.width = dp(44)
-            handleLp.height = dp(20)
+            handleLp.width = dp(36)
+            handleLp.height = dp(18)
             handle.layoutParams = handleLp
             vDragPill.visibility = View.VISIBLE
             ivCollapsedIcon.visibility = View.GONE
@@ -337,14 +337,14 @@ class OverlayController(
         val uiContext = themedContext()
         val count = prefs.presetCount
         val presets = ThrowPreset.forCount(count)
-        val btnHeightDp = if (count >= 6) 30 else 34
-        val textSizeDp = if (count >= 6) 14f else 15f
+        val btnHeightDp = if (count >= 6) 28 else 32
+        val textSizeDp = if (count >= 6) 13f else 14f
 
         presets.forEachIndexed { idx, preset ->
             val btn = TextView(uiContext, null, 0, R.style.Widget_PQ_DockKey).apply {
                 tag = preset
-                layoutParams = LinearLayout.LayoutParams(dp(44), dp(btnHeightDp)).apply {
-                    if (idx > 0) topMargin = dp(4)
+                layoutParams = LinearLayout.LayoutParams(dp(36), dp(btnHeightDp)).apply {
+                    if (idx > 0) topMargin = dp(3)
                 }
                 text = preset.shortLabel
                 setTextSize(TypedValue.COMPLEX_UNIT_DIP, textSizeDp)
@@ -372,7 +372,7 @@ class OverlayController(
     private fun snapDockToEdge(view: View, params: WindowManager.LayoutParams, animate: Boolean) {
         val (screenW, _) = getScreenSize()
         val margin = dp(8)
-        val dockW = if (view.width > 0) view.width else dp(if (isCollapsed) 48 else 56)
+        val dockW = if (view.width > 0) view.width else dp(if (isCollapsed) 40 else 44)
         val startX = params.x
         val targetX = if (startX + dockW / 2 < screenW / 2) {
             margin

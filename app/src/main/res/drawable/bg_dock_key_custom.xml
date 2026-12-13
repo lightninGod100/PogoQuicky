@@ -13,8 +13,8 @@
                 android:width="4dp"
                 android:height="4dp"
                 android:gravity="top|end"
-                android:right="5dp"
-                android:top="5dp">
+                android:right="4dp"
+                android:top="4dp">
                 <shape android:shape="oval">
                     <solid android:color="@color/dock_custom_dot" />
                 </shape>
