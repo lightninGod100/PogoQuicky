@@ -138,7 +138,7 @@ class QuickCatchAccessibilityService : AccessibilityService() {
                 overlayController.setDockVisibility(true)
             }
             PogoState.DEFINITELY_OTHER_APP -> {
-                // Brief debounce so transient OEM popups/game-toolkit banners don't hide the dock
+                // Debounce so transient OEM/ARCore/camera-init transitions on first PoGo encounter don't hide the dock
                 val hideTask = Runnable {
                     if (prefs.dockEnabled && prefs.onlyInPogo && !manualShowOverride &&
                         detectPogoState() == PogoState.DEFINITELY_OTHER_APP
@@ -147,7 +147,7 @@ class QuickCatchAccessibilityService : AccessibilityService() {
                     }
                 }
                 pendingHideRunnable = hideTask
-                mainHandler.postDelayed(hideTask, 400L)
+                mainHandler.postDelayed(hideTask, HIDE_DEBOUNCE_MS)
             }
             PogoState.UNKNOWN -> {
                 // Main priority: never hide the dock on ambiguous/system-overlay window states
@@ -165,7 +165,8 @@ class QuickCatchAccessibilityService : AccessibilityService() {
     private fun detectPogoState(): PogoState {
         val activeWindows = runCatching { windows }.getOrNull()
         if (!activeWindows.isNullOrEmpty()) {
-            var sawOtherRealApp = false
+            var sawActiveOtherApp = false
+            var sawActiveUnknownWindow = false
             for (win in activeWindows) {
                 if (win.type != AccessibilityWindowInfo.TYPE_APPLICATION) continue
                 val title = runCatching { win.title?.toString() }.getOrNull()
@@ -180,11 +181,19 @@ class QuickCatchAccessibilityService : AccessibilityService() {
                     return PogoState.IN_POGO
                 }
 
-                if (rootPkg != null && !isIgnoredOverlayPackage(rootPkg)) {
-                    sawOtherRealApp = true
+                // Only let the currently active/focused app window decide that we left Pokémon GO.
+                // Background/inactive windows or Unity windows with temporarily null root (e.g. first encounter camera/AR init)
+                // must never hide the dock.
+                if (win.isActive || win.isFocused) {
+                    if (rootPkg == null) {
+                        sawActiveUnknownWindow = true
+                    } else if (!isIgnoredOverlayPackage(rootPkg)) {
+                        sawActiveOtherApp = true
+                    }
                 }
             }
-            if (sawOtherRealApp) return PogoState.DEFINITELY_OTHER_APP
+            if (sawActiveUnknownWindow) return PogoState.UNKNOWN
+            if (sawActiveOtherApp) return PogoState.DEFINITELY_OTHER_APP
         }
 
         val rootNode = runCatching { rootInActiveWindow }.getOrNull()
@@ -239,17 +248,26 @@ class QuickCatchAccessibilityService : AccessibilityService() {
 
     companion object {
         private const val POGO_PACKAGE_PREFIX = "com.nianticlabs.pokemongo"
+        private const val HIDE_DEBOUNCE_MS = 900L
 
-        // OEM Game Space / Live Alerts / Input methods that fire transient window events over games
+        // OEM Game Space / Live Alerts / Input methods / ARCore & permission dialogs
+        // that fire transient window events over games (especially on first Pokémon encounter)
         private val IGNORED_PREFIXES = listOf(
             "com.oplus.",
             "com.coloros.",
             "com.oneplus.gamespace",
+            "com.oneplus.camera",
             "com.heytap.",
             "com.samsung.android.game.",
             "com.miui.securitycenter",
             "com.google.android.inputmethod",
-            "com.android.inputmethod"
+            "com.android.inputmethod",
+            "com.google.android.permissioncontroller",
+            "com.android.permissioncontroller",
+            "com.google.android.gms",
+            "com.google.ar.core",
+            "com.google.android.packageinstaller",
+            "com.android.packageinstaller"
         )
 
         @Volatile
