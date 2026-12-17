@@ -8,8 +8,8 @@
 [![Accessibility](https://img.shields.io/badge/Built%20For-One--Handed%20Accessibility-2563EB?style=for-the-badge)](#why-pogoquicky)
 [![Language](https://img.shields.io/badge/Kotlin-2.0-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Offline](https://img.shields.io/badge/Network-100%25%20Offline%20(No%20Internet%20Perm)-16A34A?style=for-the-badge)](#security-privacy--authenticity)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-0%20Detections%20%E2%9C%93-16A34A?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/bd65e5ed554b9299f8fc28a4d13aa1dd3db2a5e38ccbb6adf7b237665d6d36d3)
-[![Version](https://img.shields.io/badge/Version-1.3.2-0A0A0A?style=for-the-badge)](#)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-0%20Detections%20%E2%9C%93-16A34A?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/180e63e85b0cfab6d1e2a4b2e5b7a226efa5e7ae10bf2e995c3d784bf274e1c9)
+[![Version](https://img.shields.io/badge/Version-1.3.3-0A0A0A?style=for-the-badge)](#)
 
 *Built for specially abled players, players with limited hand mobility, and anyone playing one-handed — convert two-finger Quick Catch gestures into effortless single-thumb actions using a sleek monochrome Light/Dark floating dock, manual-aim gesture replay, configurable 1–7 recorded slots, and visual calibration.*
 
@@ -66,11 +66,11 @@ Inspect [`app/src/main/AndroidManifest.xml`](app/src/main/AndroidManifest.xml) y
 ### 3. Verify APK Authenticity on VirusTotal
 Before installing, you can check the APK's SHA-256 hash or upload the APK directly to **VirusTotal**:
 
-- **Latest APK (`v1.3.2`, `com.pogoquicky.app`) SHA-256:**
+- **Latest APK (`v1.3.3`, `com.pogoquicky.app`) SHA-256:**
   ```text
-  bd65e5ed554b9299f8fc28a4d13aa1dd3db2a5e38ccbb6adf7b237665d6d36d3
+  180e63e85b0cfab6d1e2a4b2e5b7a226efa5e7ae10bf2e995c3d784bf274e1c9
   ```
-- **Live VirusTotal Report:** [View VirusTotal Scan →](https://www.virustotal.com/gui/file/bd65e5ed554b9299f8fc28a4d13aa1dd3db2a5e38ccbb6adf7b237665d6d36d3) *(or upload `PogoQuicky.apk` yourself at [virustotal.com](https://www.virustotal.com/gui/home/upload))*
+- **Live VirusTotal Report:** [View VirusTotal Scan →](https://www.virustotal.com/gui/file/180e63e85b0cfab6d1e2a4b2e5b7a226efa5e7ae10bf2e995c3d784bf274e1c9) *(or upload `PogoQuicky.apk` yourself at [virustotal.com](https://www.virustotal.com/gui/home/upload))*
 - **Independent Code Audit:** The entire codebase is ~11 small, readable Kotlin files with zero obfuscation, zero third-party SDKs, and zero native `.so` binaries — you can paste the repo URL into any AI code reviewer or build the APK yourself from source below.
 
 ---
